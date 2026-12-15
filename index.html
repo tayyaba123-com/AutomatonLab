@@ -1,723 +1,973 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutomataLab — Interactive Automata & Formal Language Studio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
+  <title>AutomataLab</title>
   <style>
-    /* Custom scrollbars and subtle grid canvas background */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f2f2ef;
+      --border: #dcdcd6;
+      --border-strong: #c2c2ba;
+      --text: #1c1c1a;
+      --text-muted: #666660;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1e40af;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #166534;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #991b1b;
+      --dot: rgba(0, 0, 0, 0.11);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
-    .canvas-grid {
-      background-size: 24px 24px;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+    html.dark {
+      --bg: #141413;
+      --surface: #1c1c1a;
+      --surface-alt: #242421;
+      --border: #30302c;
+      --border-strong: #44443e;
+      --text: #ecece8;
+      --text-muted: #9a9a92;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --ok-bg: rgba(22, 101, 52, 0.22);
+      --ok-border: rgba(74, 222, 128, 0.3);
+      --ok-text: #86efac;
+      --err-bg: rgba(153, 27, 27, 0.22);
+      --err-border: rgba(248, 113, 113, 0.3);
+      --err-text: #fca5a5;
+      --dot: rgba(255, 255, 255, 0.11);
     }
-    .dark .canvas-grid {
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    svg text {
-      user-select: none;
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--text-muted); }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 0;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 13px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .grid-fa { grid-template-columns: 1.35fr 1fr; }
+      .grid-even { grid-template-columns: 1fr 1fr; }
+      .grid-cfg { grid-template-columns: 1fr 1.35fr; }
+      .grid-sim { grid-template-columns: 1.35fr 1fr; }
+    }
+
+    .grid-fields-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-fields-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .panel-pad {
+      padding: 14px 16px;
+    }
+
+    .panel-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Form Controls */
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    select {
+      font-family: var(--sans);
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; line-height: 1.45; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-alt); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger { color: var(--err-text); }
+    .btn-danger:hover { background: var(--err-bg); border-color: var(--err-border); }
+
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .fa-tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+
+    .notice {
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .notice-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .notice-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .notice-info { background: var(--accent-soft); border-color: var(--border); color: var(--accent-text); }
+
+    .hint-strip {
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Canvas Grid */
+    .canvas-wrap {
+      position: relative;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    svg text { user-select: none; }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.data-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Logs & Code Output */
+    .log-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .result-box {
+      padding: 10px 12px;
+      border-radius: 5px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    /* Edge Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 14px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    /* Simulator Tape & Stack */
+    .tape {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .tape-cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tape-cell.current {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tape-cell.consumed {
+      color: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .stack-view {
+      min-height: 320px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .stack-frames {
+      width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stack-frame {
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .stack-frame.top {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .log-item {
+      padding: 6px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .log-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .verdict-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
+    .verdict-ok { color: var(--ok-text); }
+    .verdict-err { color: var(--err-text); }
+    .verdict-run { color: var(--accent-text); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body>
 
-  <!-- App Container -->
-  <div class="min-h-screen flex flex-col lg:flex-row">
-
-    <!-- Mobile Top Header -->
-    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
-          δ
-        </div>
-        <div>
-          <h1 class="font-bold text-base tracking-tight leading-none">AutomataLab</h1>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400">Formal Languages Engine</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="themeToggleMobile" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm" title="Toggle Theme">
-          🌓
-        </button>
-        <button id="mobileMenuBtn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Sidebar Navigation -->
-    <aside id="sidebar" class="hidden lg:flex flex-col w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 lg:h-screen lg:sticky lg:top-0 z-20">
-      <!-- Brand -->
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-mono font-bold text-lg shadow-md shadow-indigo-500/20">
-            δ
-          </div>
-          <div>
-            <h1 class="font-bold text-lg tracking-tight leading-tight">AutomataLab</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Deterministic Theory Studio</p>
-          </div>
-        </div>
-        <button id="themeToggleDesktop" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-medium" title="Toggle Light/Dark Theme">
-          <span class="dark:hidden">🌙</span>
-          <span class="hidden dark:inline">☀️</span>
-        </button>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">δ</span>
+        <span>AutomataLab</span>
       </div>
 
-      <!-- Navigation Links -->
-      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
-        <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Regular Languages
-        </div>
-        <button data-tab="fa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-          <span class="w-6 h-6 rounded-lg bg-indigo-600/10 dark:bg-indigo-400/10 flex items-center justify-center font-mono text-xs font-bold">FA</span>
-          <div>
-            <div>Finite Automata</div>
-            <div class="text-[11px] opacity-75 font-normal">DFA, NFA, ε-NFA & Minimization</div>
-          </div>
-        </button>
-
-        <button data-tab="regex" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
-          <span class="w-6 h-6 rounded-lg bg-emerald-600/10 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-mono text-xs font-bold">RE</span>
-          <div>
-            <div>Regular Expressions</div>
-            <div class="text-[11px] opacity-75 font-normal">Thompson's & State Elimination</div>
-          </div>
-        </button>
-
-        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Context-Free Languages
-        </div>
-        <button data-tab="cfg" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
-          <span class="w-6 h-6 rounded-lg bg-amber-600/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-mono text-xs font-bold">G</span>
-          <div>
-            <div>Context-Free Grammar</div>
-            <div class="text-[11px] opacity-75 font-normal">Derivations, Parse Trees, CFG→PDA</div>
-          </div>
-        </button>
-
-        <button data-tab="pda" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
-          <span class="w-6 h-6 rounded-lg bg-rose-600/10 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-mono text-xs font-bold">Σ*</span>
-          <div>
-            <div>Pushdown Automata</div>
-            <div class="text-[11px] opacity-75 font-normal">NPDA Transitions & Stack Trace</div>
-          </div>
-        </button>
-
-        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Execution & Verification
-        </div>
-        <button data-tab="sim" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
-          <span class="w-6 h-6 rounded-lg bg-cyan-600/10 dark:bg-cyan-400/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-mono text-xs font-bold">▶</span>
-          <div>
-            <div>Interactive Simulator</div>
-            <div class="text-[11px] opacity-75 font-normal">Step-by-Step String Tester</div>
-          </div>
-        </button>
+      <nav class="nav-tabs" aria-label="Modules">
+        <button data-tab="fa" class="nav-btn active">Finite Automata</button>
+        <button data-tab="regex" class="nav-btn">Regex</button>
+        <button data-tab="cfg" class="nav-btn">CFG</button>
+        <button data-tab="pda" class="nav-btn">PDA</button>
+        <button data-tab="sim" class="nav-btn">Simulator</button>
       </nav>
 
-      <!-- Chomsky Hierarchy Quick Reference Card -->
-      <div class="p-3 m-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs">
-        <div class="font-semibold text-slate-800 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-          <span>📐</span> Chomsky Equivalence
-        </div>
-        <ul class="space-y-1 text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-          <li><strong class="text-indigo-600 dark:text-indigo-400">Type 3 (Regular):</strong> DFA ≡ NFA ≡ ε-NFA ≡ Regex</li>
-          <li><strong class="text-amber-600 dark:text-amber-400">Type 2 (Context-Free):</strong> CFG ≡ NPDA</li>
-          <li class="text-slate-500 dark:text-slate-400 italic pt-0.5">Note: Type 3 ⊂ Type 2. Arbitrary CFGs/PDAs cannot be converted to DFAs.</li>
-        </ul>
+      <button id="themeToggle" class="btn btn-sm" title="Switch theme">Dark mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Status / Error Notice -->
+    <div id="globalToast" class="notice hidden">
+      <div>
+        <strong id="toastTitle">Notice</strong>:
+        <span id="toastMsg"></span>
       </div>
-    </aside>
+      <button onclick="hideToast()" class="btn btn-sm" style="padding: 1px 7px;">×</button>
+    </div>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-
-      <!-- Global Error / Notification Banner -->
-      <div id="globalToast" class="hidden mb-5 p-3.5 rounded-xl border text-sm flex items-start justify-between gap-3 transition-all">
-        <div class="flex items-start gap-2.5">
-          <span id="toastIcon" class="text-base mt-0.5">⚠️</span>
-          <div>
-            <div id="toastTitle" class="font-semibold">Notification</div>
-            <div id="toastMsg" class="text-xs opacity-90 mt-0.5"></div>
-          </div>
-        </div>
-        <button onclick="hideToast()" class="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded">✕</button>
-      </div>
-
-      <!-- ========================================================= -->
-      <!-- MODULE 1: FINITE AUTOMATA (DFA, NFA, ε-NFA)               -->
-      <!-- ========================================================= -->
-      <section id="tab-fa" class="module-section space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-2">
-              Module 1 • Regular Languages (Type 3)
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Finite Automata Workbench</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Build DFA, NFA, or ε-NFA visually or formally. Execute Subset Construction (NFA/ε-NFA → DFA) and Hopcroft/Table-Filling DFA Minimization.
-            </p>
-          </div>
-
-          <!-- Presets Dropdown -->
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="faPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="ends_abb">Preset: NFA ending in "abb"</option>
-              <option value="div_3">Preset: DFA binary divisible by 3</option>
-              <option value="eps_nfa">Preset: ε-NFA (a*b* union c*)</option>
-              <option value="reducible_dfa">Preset: Non-minimal DFA (6 states → 3)</option>
-            </select>
-            <button onclick="loadFAPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
-              Load Preset
-            </button>
-          </div>
-        </div>
-
-        <!-- Visual Diagram + Interactive Graph Editor -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <!-- Left: Interactive SVG Diagram Canvas (7 cols) -->
-          <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden">
-            <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900/80">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button data-fa-tool="select" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">
-                  ✋ Move / Inspect
-                </button>
-                <button data-fa-tool="addState" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                  ➕ Add State
-                </button>
-                <button data-fa-tool="addTrans" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                  ↗ Add Transition
-                </button>
-                <button data-fa-tool="toggleAccept" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                  ◎ Toggle Accept
-                </button>
-                <button data-fa-tool="setStart" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                  ▶ Set Start
-                </button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="faTypeBadge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  NFA
-                </span>
-                <button onclick="autoLayoutFA()" class="px-2.5 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Auto-arrange states">
-                  Auto-Layout
-                </button>
-              </div>
-            </div>
-
-            <!-- Helper hint bar -->
-            <div id="faToolHint" class="px-4 py-1.5 text-[11px] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-b border-slate-200 dark:border-slate-800">
-              Drag states to reposition. Double-click a state to toggle accepting status.
-            </div>
-
-            <!-- SVG Canvas -->
-            <div class="relative flex-1 min-h-[360px] canvas-grid">
-              <svg id="faSvg" class="w-full h-[380px] cursor-crosshair">
-                <defs>
-                  <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
-                  </marker>
-                  <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1" />
-                  </marker>
-                  <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
-                  </marker>
-                </defs>
-                <g id="faEdgesLayer"></g>
-                <g id="faTempEdgeLayer"></g>
-                <g id="faNodesLayer"></g>
-              </svg>
-
-              <!-- Inline Prompt Modal for Visual Edge Symbol -->
-              <div id="edgeSymbolModal" class="hidden absolute inset-0 bg-slate-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-xl w-full max-w-xs space-y-3">
-                  <div class="text-sm font-semibold">Transition Symbol(s)</div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Enter comma-separated symbols (use <code class="font-mono text-indigo-500">ε</code> or <code class="font-mono text-indigo-500">eps</code> for epsilon):
-                  </p>
-                  <input id="edgeSymbolInput" type="text" placeholder="e.g. a, b or ε" class="w-full px-3 py-2 rounded-lg text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                  <div class="flex justify-end gap-2">
-                    <button onclick="cancelEdgeModal()" class="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800">Cancel</button>
-                    <button onclick="confirmEdgeModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Add</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Algorithm Action Buttons -->
-            <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-2">
-                <button onclick="runSubsetConstruction()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
-                  Convert NFA / ε-NFA → DFA
-                </button>
-                <button onclick="runDFAMinimization()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
-                  Minimize DFA
-                </button>
-                <button onclick="sendFAToSimulator()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition">
-                  Test in Simulator →
-                </button>
-              </div>
-              <button onclick="clearFA()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <!-- Right: Formal Definition Input & Transition Table (5 cols) -->
-          <div class="xl:col-span-5 space-y-6">
-            <!-- Formal 5-Tuple Editor -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
-              <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-sm">Formal 5-Tuple Definition M = (Q, Σ, δ, q₀, F)</h3>
-                <button onclick="applyFormalFAInput()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90">
-                  Sync to Diagram
-                </button>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">States (Q)</label>
-                  <input id="faStatesInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q0, q1, q2" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Alphabet (Σ)</label>
-                  <input id="faAlphabetInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="a, b" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Initial State (q₀)</label>
-                  <input id="faStartInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q0" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Accept States (F)</label>
-                  <input id="faAcceptInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q2" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Transitions δ (format: <code class="font-mono">from, symbol -> to</code> per line; use <code class="font-mono">ε</code> for epsilon)
-                </label>
-                <textarea id="faTransitionsInput" rows="5" class="w-full px-3 py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="q0, a -> q0, q1&#10;q0, b -> q0&#10;q1, b -> q2"></textarea>
-              </div>
-            </div>
-
-            <!-- Transition Table -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-              <h3 class="font-semibold text-sm mb-3">Transition Table δ</h3>
-              <div id="faTransitionTableContainer" class="overflow-x-auto"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Algorithm Step-by-Step Explanation Panel -->
-        <div id="faExplanationCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-500/30 p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 id="faExplanationTitle" class="font-semibold text-base text-indigo-600 dark:text-indigo-400">Algorithm Trace</h3>
-            <span class="text-xs text-slate-400">Deterministic Mathematical Proof</span>
-          </div>
-          <div id="faExplanationSteps" class="space-y-2 text-xs font-mono bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 max-h-72 overflow-y-auto leading-relaxed"></div>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- MODULE 2: REGULAR EXPRESSIONS                             -->
-      <!-- ========================================================= -->
-      <section id="tab-regex" class="module-section hidden space-y-6">
+    <!-- ========================================================= -->
+    <!-- MODULE 1: FINITE AUTOMATA (DFA, NFA, ε-NFA)               -->
+    <!-- ========================================================= -->
+    <section id="tab-fa" class="module-section">
+      <div class="section-head">
         <div>
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-2">
-            Module 2 • Kleene's Theorem (Regex ≡ NFA ≡ DFA)
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Regular Expression Engine</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Convert Regular Expressions to ε-NFA (Thompson's Construction) and DFA (Subset Construction), or extract a Regex from the active Finite Automaton via State Elimination.
-          </p>
+          <h2 class="section-title">Finite Automata</h2>
+          <p class="section-sub">Build a DFA, NFA, or ε-NFA on the canvas or from its 5-tuple, then convert or minimize.</p>
         </div>
+        <div class="row">
+          <select id="faPresetSelect">
+            <option value="ends_abb">NFA ending in "abb"</option>
+            <option value="div_3">DFA binary divisible by 3</option>
+            <option value="eps_nfa">ε-NFA (a*b* ∪ c*)</option>
+            <option value="reducible_dfa">Non-minimal DFA (6 states)</option>
+          </select>
+          <button onclick="loadFAPreset()" class="btn">Load preset</button>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Regex to Automata Card -->
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-            <h3 class="font-semibold text-base">1. Regular Expression → ε-NFA & DFA</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Supported operators: Union (<code class="font-mono text-emerald-500">+</code> or <code class="font-mono text-emerald-500">|</code>), Concatenation (implicit <code class="font-mono">ab</code> or <code class="font-mono">.</code>), Kleene Star (<code class="font-mono text-emerald-500">*</code>), Parentheses <code class="font-mono">()</code>, Epsilon (<code class="font-mono text-emerald-500">ε</code> or <code class="font-mono">eps</code>).
-            </p>
-
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="regexInput" type="text" value="(a+b)*abb" placeholder="e.g. (a+b)*abb" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button onclick="insertEpsilonRegex()" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                + ε
-              </button>
+      <div class="grid-2 grid-fa">
+        <!-- Left: Diagram Canvas -->
+        <div class="panel">
+          <div class="panel-bar">
+            <div class="row">
+              <button data-fa-tool="select" class="btn btn-sm fa-tool-btn active">Move</button>
+              <button data-fa-tool="addState" class="btn btn-sm fa-tool-btn">Add state</button>
+              <button data-fa-tool="addTrans" class="btn btn-sm fa-tool-btn">Add edge</button>
+              <button data-fa-tool="toggleAccept" class="btn btn-sm fa-tool-btn">Accept</button>
+              <button data-fa-tool="setStart" class="btn btn-sm fa-tool-btn">Start</button>
             </div>
-
-            <!-- Quick Presets -->
-            <div class="flex flex-wrap gap-1.5 text-xs">
-              <span class="text-slate-400 py-1">Examples:</span>
-              <button onclick="setRegexExample('(a+b)*abb')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(a+b)*abb</button>
-              <button onclick="setRegexExample('a(a+b)*b')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">a(a+b)*b</button>
-              <button onclick="setRegexExample('(0+1)*00(0+1)*')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(0+1)*00(0+1)*</button>
-              <button onclick="setRegexExample('(a+ε)b*')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(a+ε)b*</button>
+            <div class="row">
+              <span id="faTypeBadge" class="badge badge-accent">NFA</span>
+              <button onclick="autoLayoutFA()" class="btn btn-sm">Auto-layout</button>
             </div>
+          </div>
 
-            <div class="flex flex-wrap gap-2.5 pt-1">
-              <button onclick="compileRegexToNFA()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
-                Build ε-NFA (Thompson's)
-              </button>
-              <button onclick="compileRegexToDFA(false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">
-                Build DFA
-              </button>
-              <button onclick="compileRegexToDFA(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm">
-                Build Minimized DFA
-              </button>
-            </div>
+          <div id="faToolHint" class="hint-strip">
+            Drag states to move them. Double-click a state to toggle accepting.
+          </div>
 
-            <!-- Parsed Postfix & Construction Steps -->
-            <div id="regexOutputBox" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="text-slate-500">Explicit Concatenation:</span>
-                  <code id="regexExplicitOut" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400 ml-1"></code>
+          <div class="canvas-wrap">
+            <svg id="faSvg" style="display:block; width:100%; height:380px; cursor:crosshair;">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+                <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb" />
+                </marker>
+              </defs>
+              <g id="faEdgesLayer"></g>
+              <g id="faTempEdgeLayer"></g>
+              <g id="faNodesLayer"></g>
+            </svg>
+
+            <div id="edgeSymbolModal" class="modal-backdrop hidden">
+              <div class="modal-card stack" style="gap:10px;">
+                <div style="font-weight:600; font-size:13px;">Transition symbol(s)</div>
+                <div class="muted" style="font-size:12px;">
+                  Comma-separated (<code class="mono">ε</code> or <code class="mono">eps</code> for epsilon):
                 </div>
-                <div>
-                  <span class="text-slate-500">Postfix (Shunting-Yard):</span>
-                  <code id="regexPostfixOut" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400 ml-1"></code>
+                <input id="edgeSymbolInput" type="text" placeholder="a, b or ε" />
+                <div class="row" style="justify-content:flex-end;">
+                  <button onclick="cancelEdgeModal()" class="btn btn-sm">Cancel</button>
+                  <button onclick="confirmEdgeModal()" class="btn btn-sm btn-primary">Add</button>
                 </div>
               </div>
-              <div id="regexStepsLog" class="text-xs font-mono bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 max-h-60 overflow-y-auto space-y-1"></div>
-              <button onclick="switchTab('fa')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                View & Edit Resulting Automaton in Finite Automata Workbench →
-              </button>
             </div>
           </div>
 
-          <!-- Automata to Regex (State Elimination) Card -->
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-            <h3 class="font-semibold text-base">2. DFA / NFA → Regular Expression</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Uses the <strong>Generalized NFA (GNFA) State Elimination Method</strong> on your currently loaded Finite Automaton in Module 1.
-            </p>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
-              <div class="font-medium">Algorithm Steps:</div>
-              <ol class="list-decimal list-inside text-slate-600 dark:text-slate-400 space-y-0.5 text-[11px]">
-                <li>Add new unique start state <code class="font-mono">q_start</code> (ε → old q₀) and unique accept state <code class="font-mono">q_accept</code> (old F → ε).</li>
-                <li>Merge parallel edges using Union (<code class="font-mono">+</code>).</li>
-                <li>Eliminate intermediate states <code class="font-mono">q_rip</code> using <code class="font-mono">R_ij ← R_ij + R_ik(R_kk)*R_kj</code>.</li>
-              </ol>
+          <div class="panel-footer">
+            <div class="row">
+              <button onclick="runSubsetConstruction()" class="btn btn-primary">Convert to DFA</button>
+              <button onclick="runDFAMinimization()" class="btn">Minimize DFA</button>
+              <button onclick="sendFAToSimulator()" class="btn">Simulate</button>
             </div>
-            <button onclick="convertCurrentFAToRegex()" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90">
-              Extract Regex from Active Automaton
-            </button>
-
-            <div id="stateElimResultBox" class="hidden space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div class="text-xs text-slate-500">Extracted Regular Expression:</div>
-              <div id="extractedRegexDisplay" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-300 break-all"></div>
-              <div id="stateElimLog" class="text-[11px] font-mono bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto space-y-1"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- MODULE 3: CONTEXT-FREE GRAMMAR (CFG)                      -->
-      <!-- ========================================================= -->
-      <section id="tab-cfg" class="module-section hidden space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
-              Module 3 • Context-Free Languages (Type 2)
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Context-Free Grammar (CFG) Studio</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Define grammar productions, inspect formal 4-tuple components (V, Σ, R, S), generate leftmost derivations with visual parse trees, and convert to an equivalent NPDA.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <select id="cfgPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-              <option value="anbn">Preset: L = { aⁿbⁿ | n ≥ 0 }</option>
-              <option value="balanced">Preset: Balanced Parentheses</option>
-              <option value="palindrome">Preset: Palindromes over {a, b}</option>
-              <option value="expr">Preset: Arithmetic Expressions</option>
-            </select>
-            <button onclick="loadCFGPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">
-              Load Preset
-            </button>
+            <button onclick="clearFA()" class="btn btn-danger">Clear</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Grammar Editor & Tuple Breakdown (5 cols) -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-sm">Production Rules (R)</h3>
-                <span class="text-[11px] text-slate-400">Uppercase = Non-Terminal</span>
-              </div>
-              <textarea id="cfgInput" rows="6" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="S -> a S b | ε">S -> a S b | ε</textarea>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Separate tokens by spaces or single characters (e.g., <code class="font-mono">S -> a S b | ε</code> or <code class="font-mono">E -> E + T | T</code>). First LHS symbol is the Start Symbol.
-              </p>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="parseAndAnalyzeCFG()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">
-                  Validate & Analyze CFG
-                </button>
-                <button onclick="convertCFGToPDA()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
-                  Convert CFG → NPDA
-                </button>
-              </div>
+        <!-- Right: 5-Tuple Definition & Table -->
+        <div class="stack">
+          <div class="panel panel-pad stack" style="gap:10px;">
+            <div class="row-between">
+              <h3 class="panel-title" style="margin:0;">5-Tuple Definition (Q, Σ, δ, q₀, F)</h3>
+              <button onclick="applyFormalFAInput()" class="btn btn-sm btn-primary">Apply</button>
             </div>
 
-            <!-- 4-Tuple Breakdown -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 text-xs">
-              <h3 class="font-semibold text-sm">Formal Grammar 4-Tuple G = (V, Σ, R, S)</h3>
-              <div class="grid grid-cols-1 gap-2.5 font-mono">
-                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
-                  <span class="text-slate-400">Non-Terminals (V):</span>
-                  <span id="cfgNonTerminals" class="font-semibold text-amber-600 dark:text-amber-400 ml-1">—</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
-                  <span class="text-slate-400">Terminals (Σ):</span>
-                  <span id="cfgTerminals" class="font-semibold text-emerald-600 dark:text-emerald-400 ml-1">—</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
-                  <span class="text-slate-400">Start Symbol (S):</span>
-                  <span id="cfgStartSymbol" class="font-semibold text-indigo-600 dark:text-indigo-400 ml-1">—</span>
-                </div>
-              </div>
-              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                <strong>Theoretical Rule:</strong> Every CFG can be converted to an equivalent Nondeterministic Pushdown Automaton (NPDA), but <em>cannot</em> be converted to a DFA in general (e.g., <code class="font-mono">aⁿbⁿ</code> violates the Pumping Lemma for Regular Languages).
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Derivation Generator & Parse Tree SVG (7 cols) -->
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 class="font-semibold text-base">Leftmost Derivation & Parse Tree</h3>
-              <div class="flex items-center gap-2">
-                <input id="cfgTargetString" type="text" value="aabb" placeholder="Target string (e.g. aabb)" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-44" />
-                <button onclick="deriveCFGString()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">
-                  Derive & Render Tree
-                </button>
-              </div>
-            </div>
-
-            <!-- Derivation Steps -->
-            <div id="cfgDerivationBox" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs overflow-x-auto">
-              <span class="text-slate-400">Enter a target string (leave blank for ε) and click "Derive & Render Tree".</span>
-            </div>
-
-            <!-- Visual Parse Tree SVG -->
-            <div class="flex-1 min-h-[320px] rounded-xl border border-slate-200 dark:border-slate-800 canvas-grid overflow-auto flex items-center justify-center">
-              <svg id="parseTreeSvg" class="w-full h-[330px]"></svg>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- MODULE 4: PUSHDOWN AUTOMATA (PDA)                         -->
-      <!-- ========================================================= -->
-      <section id="tab-pda" class="module-section hidden space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 mb-2">
-              Module 4 • Nondeterministic Pushdown Automata
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Pushdown Automata (PDA) Studio</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Inspect or define 7-tuple NPDA transitions <code class="font-mono text-xs">δ(q, a, X) → (p, γ)</code> and simulate stack push/pop configurations step by step.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <select id="pdaPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-              <option value="anbn">Preset: NPDA for { aⁿbⁿ | n ≥ 0 }</option>
-              <option value="wcwr">Preset: Even Palindromes { w·wᴿ }</option>
-              <option value="parens">Preset: Balanced Parentheses ( )</option>
-            </select>
-            <button onclick="loadPDAPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
-              Load Preset
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- PDA Formal Definition (6 cols) -->
-          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-sm">PDA Definition P = (Q, Σ, Γ, δ, q₀, Z₀, F)</h3>
-              <button onclick="parsePDAInput()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
-                Validate PDA
-              </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid-fields-2">
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-1">Start State (q₀)</label>
-                <input id="pdaStartInput" type="text" value="q0" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                <label class="field-label" for="faStatesInput">States (Q)</label>
+                <input id="faStatesInput" type="text" placeholder="q0, q1, q2" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-1">Initial Stack (Z₀)</label>
-                <input id="pdaInitialStackInput" type="text" value="Z" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                <label class="field-label" for="faAlphabetInput">Alphabet (Σ)</label>
+                <input id="faAlphabetInput" type="text" placeholder="a, b" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-1">Accept States (F)</label>
-                <input id="pdaAcceptInput" type="text" value="q2" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                <label class="field-label" for="faStartInput">Start (q₀)</label>
+                <input id="faStartInput" type="text" placeholder="q0" />
+              </div>
+              <div>
+                <label class="field-label" for="faAcceptInput">Accept (F)</label>
+                <input id="faAcceptInput" type="text" placeholder="q2" />
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-1">
-                Transitions: <code class="font-mono">state, input, pop -> nextState, push</code> (leftmost char of <code class="font-mono">push</code> is stack top)
+              <label class="field-label" for="faTransitionsInput">
+                Transitions δ (<code class="mono">from, symbol -&gt; to</code> per line)
               </label>
-              <textarea id="pdaTransitionsInput" rows="8" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+              <textarea id="faTransitionsInput" rows="5" placeholder="q0, a -> q0, q1&#10;q0, b -> q0&#10;q1, b -> q2"></textarea>
             </div>
           </div>
 
-          <!-- PDA Instant Execution & Stack Viewer (6 cols) -->
-          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col space-y-4">
-            <h3 class="font-semibold text-sm">PDA Stack & Configuration Trace</h3>
-            <div class="flex gap-2">
-              <input id="pdaTestStringInput" type="text" value="aaabbb" placeholder="Enter input string (e.g. aaabbb)" class="flex-1 px-3.5 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-              <button onclick="runPDASimulation()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
-                Simulate PDA
-              </button>
-              <button onclick="sendPDAToSimulator()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white">
-                Step Player →
-              </button>
+          <div class="panel panel-pad">
+            <h3 class="panel-title">Transition Table</h3>
+            <div id="faTransitionTableContainer" style="overflow-x:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Trace -->
+      <div id="faExplanationCard" class="panel panel-pad hidden" style="margin-top:16px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h3 id="faExplanationTitle" class="panel-title" style="margin:0;">Algorithm Trace</h3>
+          <button onclick="document.getElementById('faExplanationCard').classList.add('hidden')" class="btn btn-sm">Dismiss</button>
+        </div>
+        <div id="faExplanationSteps" class="log-box"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: REGULAR EXPRESSIONS                             -->
+    <!-- ========================================================= -->
+    <section id="tab-regex" class="module-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Regular Expressions</h2>
+          <p class="section-sub">Compile a regular expression via Thompson's construction, or extract one from the active automaton.</p>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-even">
+        <div class="panel panel-pad stack">
+          <h3 class="panel-title" style="margin:0;">Regex to Automaton</h3>
+          <div class="muted" style="font-size:12.5px;">
+            Operators: <code class="mono">+</code> or <code class="mono">|</code> (union), <code class="mono">.</code> or implicit concatenation, <code class="mono">*</code> (star), <code class="mono">()</code>, <code class="mono">ε</code> / <code class="mono">eps</code>.
+          </div>
+
+          <div class="row" style="flex-wrap:nowrap;">
+            <input id="regexInput" type="text" value="(a+b)*abb" placeholder="e.g. (a+b)*abb" />
+            <button onclick="insertEpsilonRegex()" class="btn mono">+ ε</button>
+          </div>
+
+          <div class="row" style="font-size:12px;">
+            <span class="muted">Examples:</span>
+            <button onclick="setRegexExample('(a+b)*abb')" class="btn btn-sm mono">(a+b)*abb</button>
+            <button onclick="setRegexExample('a(a+b)*b')" class="btn btn-sm mono">a(a+b)*b</button>
+            <button onclick="setRegexExample('(0+1)*00(0+1)*')" class="btn btn-sm mono">(0+1)*00(0+1)*</button>
+            <button onclick="setRegexExample('(a+ε)b*')" class="btn btn-sm mono">(a+ε)b*</button>
+          </div>
+
+          <div class="row">
+            <button onclick="compileRegexToNFA()" class="btn btn-primary">Build ε-NFA</button>
+            <button onclick="compileRegexToDFA(false)" class="btn">Build DFA</button>
+            <button onclick="compileRegexToDFA(true)" class="btn">Build Min DFA</button>
+          </div>
+
+          <div id="regexOutputBox" class="hidden stack" style="gap:10px; border-top:1px solid var(--border); padding-top:12px;">
+            <div class="row-between" style="font-size:12px;">
+              <div><span class="muted">Explicit:</span> <code id="regexExplicitOut" class="mono"></code></div>
+              <div><span class="muted">Postfix:</span> <code id="regexPostfixOut" class="mono"></code></div>
             </div>
-
-            <div id="pdaResultBanner" class="hidden p-3 rounded-xl text-xs font-medium"></div>
-
-            <!-- Step-by-Step Stack Table -->
-            <div id="pdaTraceContainer" class="flex-1 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <div class="p-6 text-center text-xs text-slate-400">
-                Click "Simulate PDA" to trace instantaneous descriptions (IDs) and stack frames.
-              </div>
+            <div id="regexStepsLog" class="log-box"></div>
+            <div>
+              <button onclick="switchTab('fa')" class="link-btn">Open result in Finite Automata →</button>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 5: INTERACTIVE STEP-BY-STEP SIMULATOR              -->
-      <!-- ========================================================= -->
-      <section id="tab-sim" class="module-section hidden space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="panel panel-pad stack">
+          <h3 class="panel-title" style="margin:0;">Automaton to Regex (State Elimination)</h3>
+          <p class="muted" style="margin:0; font-size:12.5px;">
+            Converts the current machine from the Finite Automata tab into an equivalent regular expression by eliminating states with <code class="mono">R_ij ← R_ij + R_ik(R_kk)*R_kj</code>.
+          </p>
+
           <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 mb-2">
-              Module 5 • Unified Execution Engine
+            <button onclick="convertCurrentFAToRegex()" class="btn btn-primary">Extract from active automaton</button>
+          </div>
+
+          <div id="stateElimResultBox" class="hidden stack" style="gap:10px; border-top:1px solid var(--border); padding-top:12px;">
+            <div class="muted" style="font-size:12px;">Extracted expression:</div>
+            <div id="extractedRegexDisplay" class="result-box"></div>
+            <div id="stateElimLog" class="log-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: CONTEXT-FREE GRAMMAR (CFG)                      -->
+    <!-- ========================================================= -->
+    <section id="tab-cfg" class="module-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Context-Free Grammar</h2>
+          <p class="section-sub">Define productions, compute leftmost derivations and parse trees, or convert to an NPDA.</p>
+        </div>
+        <div class="row">
+          <select id="cfgPresetSelect">
+            <option value="anbn">L = { aⁿbⁿ | n ≥ 0 }</option>
+            <option value="balanced">Balanced parentheses</option>
+            <option value="palindrome">Palindromes over {a, b}</option>
+            <option value="expr">Arithmetic expressions</option>
+          </select>
+          <button onclick="loadCFGPreset()" class="btn">Load preset</button>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-cfg">
+        <div class="stack">
+          <div class="panel panel-pad stack" style="gap:10px;">
+            <div class="row-between">
+              <h3 class="panel-title" style="margin:0;">Productions (R)</h3>
+              <span class="muted" style="font-size:12px;">Uppercase = Non-terminal</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Interactive String Simulator</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Step forward and backward through state transitions, ε-closures, and PDA stack frames to understand exactly why a string is accepted or rejected.
+            <textarea id="cfgInput" rows="6" placeholder="S -> a S b | ε">S -> a S b | ε</textarea>
+            <div class="muted" style="font-size:12px;">
+              Separate symbols with spaces or write single characters. First LHS is start symbol <code class="mono">S</code>.
+            </div>
+            <div class="row">
+              <button onclick="parseAndAnalyzeCFG()" class="btn btn-primary">Validate</button>
+              <button onclick="convertCFGToPDA()" class="btn">Convert to NPDA</button>
+            </div>
+          </div>
+
+          <div class="panel panel-pad stack" style="gap:8px; font-size:12.5px;">
+            <h3 class="panel-title" style="margin:0;">4-Tuple G = (V, Σ, R, S)</h3>
+            <div><span class="muted">Non-terminals (V):</span> <code id="cfgNonTerminals" class="mono">—</code></div>
+            <div><span class="muted">Terminals (Σ):</span> <code id="cfgTerminals" class="mono">—</code></div>
+            <div><span class="muted">Start symbol (S):</span> <code id="cfgStartSymbol" class="mono">—</code></div>
+          </div>
+        </div>
+
+        <div class="panel panel-pad stack" style="gap:12px;">
+          <div class="row-between">
+            <h3 class="panel-title" style="margin:0;">Leftmost Derivation &amp; Parse Tree</h3>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="cfgTargetString" type="text" value="aabb" placeholder="Target (blank for ε)" style="width:170px;" />
+              <button onclick="deriveCFGString()" class="btn btn-primary">Derive</button>
+            </div>
+          </div>
+
+          <div id="cfgDerivationBox" class="log-box" style="max-height:none;">
+            <span class="muted">Enter a target string and click Derive.</span>
+          </div>
+
+          <div class="canvas-wrap" style="border:1px solid var(--border); border-radius:5px; overflow:auto;">
+            <svg id="parseTreeSvg" style="display:block; width:100%; height:320px;"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 4: PUSHDOWN AUTOMATA (PDA)                         -->
+    <!-- ========================================================= -->
+    <section id="tab-pda" class="module-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Pushdown Automata</h2>
+          <p class="section-sub">Define a 7-tuple NPDA δ(q, a, X) → (p, γ) and trace stack configurations.</p>
+        </div>
+        <div class="row">
+          <select id="pdaPresetSelect">
+            <option value="anbn">{ aⁿbⁿ | n ≥ 0 }</option>
+            <option value="wcwr">Even palindromes { w·wᴿ }</option>
+            <option value="parens">Balanced parentheses</option>
+          </select>
+          <button onclick="loadPDAPreset()" class="btn">Load preset</button>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-even">
+        <div class="panel panel-pad stack" style="gap:10px;">
+          <div class="row-between">
+            <h3 class="panel-title" style="margin:0;">PDA Definition (Q, Σ, Γ, δ, q₀, Z₀, F)</h3>
+            <button onclick="parsePDAInput()" class="btn btn-sm">Validate</button>
+          </div>
+
+          <div class="grid-fields-3">
+            <div>
+              <label class="field-label" for="pdaStartInput">Start (q₀)</label>
+              <input id="pdaStartInput" type="text" value="q0" />
+            </div>
+            <div>
+              <label class="field-label" for="pdaInitialStackInput">Stack (Z₀)</label>
+              <input id="pdaInitialStackInput" type="text" value="Z" />
+            </div>
+            <div>
+              <label class="field-label" for="pdaAcceptInput">Accept (F)</label>
+              <input id="pdaAcceptInput" type="text" value="q2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="pdaTransitionsInput">
+              Transitions: <code class="mono">state, input, pop -&gt; nextState, push</code>
+            </label>
+            <textarea id="pdaTransitionsInput" rows="9"></textarea>
+          </div>
+        </div>
+
+        <div class="panel panel-pad stack" style="gap:12px;">
+          <h3 class="panel-title" style="margin:0;">Stack Trace</h3>
+          <div class="row" style="flex-wrap:nowrap;">
+            <input id="pdaTestStringInput" type="text" value="aaabbb" placeholder="Input string (e.g. aaabbb)" />
+            <button onclick="runPDASimulation()" class="btn btn-primary">Simulate</button>
+            <button onclick="sendPDAToSimulator()" class="btn">Step view</button>
+          </div>
+
+          <div id="pdaResultBanner" class="notice hidden" style="margin:0;"></div>
+
+          <div id="pdaTraceContainer" style="border:1px solid var(--border); border-radius:5px; overflow:auto; max-height:320px;">
+            <div class="muted" style="padding:20px; text-align:center; font-size:12.5px;">
+              Click Simulate to trace instantaneous descriptions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 5: INTERACTIVE STEP-BY-STEP SIMULATOR              -->
+    <!-- ========================================================= -->
+    <section id="tab-sim" class="module-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Simulator</h2>
+          <p class="section-sub">Step forward and backward through state transitions or PDA stack frames.</p>
+        </div>
+        <div class="row">
+          <label for="simModelSelect" class="muted" style="font-size:12.5px;">Model:</label>
+          <select id="simModelSelect" onchange="resetSimulator()">
+            <option value="fa">Active Finite Automaton</option>
+            <option value="pda">Active Pushdown Automaton</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel panel-pad stack" style="gap:12px; margin-bottom:16px;">
+        <div class="row" style="flex-wrap:wrap;">
+          <input id="simInputString" type="text" value="aabb" placeholder="Input string (blank for ε)" style="flex:1; min-width:200px;" />
+          <div class="row">
+            <button onclick="initSimulation()" class="btn btn-primary">Run</button>
+            <button onclick="simStepBack()" class="btn">Prev</button>
+            <button onclick="simStepForward()" class="btn">Next</button>
+            <button id="simPlayBtn" onclick="toggleSimAutoPlay()" class="btn">Auto-play</button>
+          </div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:11.5px; margin-bottom:4px;">Input tape</div>
+          <div id="simTapeContainer" class="tape"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-sim">
+        <div class="panel panel-pad">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span id="simVisualTitle" style="font-size:13px; font-weight:600;">Execution</span>
+            <span id="simStepCounter" class="badge">Step 0 / 0</span>
+          </div>
+
+          <div id="simDiagramWrapper" class="canvas-wrap" style="border:1px solid var(--border); border-radius:5px; overflow:hidden;">
+            <svg id="simSvg" style="display:block; width:100%; height:340px;"></svg>
+          </div>
+
+          <div id="simStackWrapper" class="stack-view hidden">
+            <div class="muted" style="font-size:12px; margin-bottom:10px;">Stack (top first)</div>
+            <div id="simVisualStack" class="stack-frames"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div id="simVerdictCard" class="panel panel-pad">
+            <div class="muted" style="font-size:12px;">Verdict</div>
+            <div id="simVerdictStatus" class="verdict-title">Ready</div>
+            <p id="simVerdictReason" class="muted" style="margin:0; font-size:12.5px;">
+              Enter a string and click Run.
             </p>
           </div>
 
-          <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-500">Target Model:</label>
-            <select id="simModelSelect" onchange="resetSimulator()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-              <option value="fa">Active Finite Automaton (DFA / NFA / ε-NFA)</option>
-              <option value="pda">Active Pushdown Automaton (NPDA)</option>
-            </select>
+          <div class="panel panel-pad" style="flex:1;">
+            <h3 class="panel-title">Transition Log</h3>
+            <div id="simHistoryLog" class="mono" style="font-size:12px; max-height:230px; overflow-y:auto;"></div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Input Tape & Playback Controls -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row gap-3">
-            <input id="simInputString" type="text" value="aabb" placeholder="Enter string to test (leave blank for ε)" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            <div class="flex flex-wrap gap-2">
-              <button onclick="initSimulation()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm">
-                Load & Run
-              </button>
-              <button onclick="simStepBack()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                ◀ Prev
-              </button>
-              <button onclick="simStepForward()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                Next ▶
-              </button>
-              <button id="simPlayBtn" onclick="toggleSimAutoPlay()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25">
-                ⏯ Auto-Play
-              </button>
-            </div>
-          </div>
+  </main>
 
-          <!-- Visual Input Tape -->
-          <div class="space-y-1.5">
-            <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Input Tape Head</div>
-            <div id="simTapeContainer" class="flex items-center gap-1.5 overflow-x-auto py-2 px-1"></div>
-          </div>
-        </div>
-
-        <!-- Live Execution Visual & Reasoning -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Live Diagram or Stack View (7 cols) -->
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span id="simVisualTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Live Automaton State Highlight</span>
-              <span id="simStepCounter" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">Step 0 / 0</span>
-            </div>
-            <div id="simDiagramWrapper" class="canvas-grid rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-              <svg id="simSvg" class="w-full h-[340px]"></svg>
-            </div>
-            <!-- PDA Stack Visual when simulating PDA -->
-            <div id="simStackWrapper" class="hidden min-h-[340px] rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-950/50">
-              <div class="text-xs font-semibold text-slate-500 mb-3">Current Stack Contents (Top at Top)</div>
-              <div id="simVisualStack" class="w-44 flex flex-col gap-1.5"></div>
-            </div>
-          </div>
-
-          <!-- Right: Step Explanation & Verdict (5 cols) -->
-          <div class="lg:col-span-5 flex flex-col gap-5">
-            <div id="simVerdictCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2">
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Computation Verdict</div>
-              <div id="simVerdictStatus" class="text-xl font-bold text-slate-700 dark:text-slate-200">Ready to Simulate</div>
-              <p id="simVerdictReason" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Enter an input string above and click "Load & Run" to trace the automaton's execution path.
-              </p>
-            </div>
-
-            <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Step-by-Step Transition Log</h3>
-              <div id="simHistoryLog" class="flex-1 space-y-2 overflow-y-auto max-h-[240px] text-xs font-mono"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- DETERMINISTIC AUTOMATA THEORY ALGORITHMS & INTERACTIVE CONTROLLER     -->
-  <!-- ===================================================================== -->
   <script>
     /*************************************************************************
-     * SECTION 1: CORE DATA STRUCTURES & UTILITY HELPERS
+     * SECTION 1: CORE HELPERS, THEME & NAVIGATION
      *************************************************************************/
     const EPSILON = 'ε';
 
@@ -729,21 +979,13 @@
 
     function showToast(title, msg, type = 'error') {
       const toast = document.getElementById('globalToast');
-      const icon = document.getElementById('toastIcon');
       const titleEl = document.getElementById('toastTitle');
       const msgEl = document.getElementById('toastMsg');
 
-      toast.className = 'mb-5 p-3.5 rounded-xl border text-sm flex items-start justify-between gap-3 transition-all ';
-      if (type === 'error') {
-        toast.className += 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300';
-        icon.textContent = '⚠️';
-      } else if (type === 'success') {
-        toast.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
-        icon.textContent = '✅';
-      } else {
-        toast.className += 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300';
-        icon.textContent = 'ℹ️';
-      }
+      toast.className = 'notice ' + (
+        type === 'error' ? 'notice-err' :
+        type === 'success' ? 'notice-ok' : 'notice-info'
+      );
       titleEl.textContent = title;
       msgEl.textContent = msg;
       toast.classList.remove('hidden');
@@ -753,21 +995,16 @@
       document.getElementById('globalToast').classList.add('hidden');
     }
 
-    // Theme & Navigation Setup
     function toggleTheme() {
-      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeToggle').textContent = isDark ? 'Light mode' : 'Dark mode';
       renderFADiagram();
       if (simState.steps.length > 0 && simState.model === 'fa') renderSimDiagram();
+      if (currentCFG && !document.getElementById('tab-cfg').classList.contains('hidden')) {
+        deriveCFGString();
+      }
     }
-    document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
-    document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('hidden');
-      document.getElementById('sidebar').classList.toggle('flex');
-      document.getElementById('sidebar').classList.toggle('fixed');
-      document.getElementById('sidebar').classList.toggle('inset-y-0');
-      document.getElementById('sidebar').classList.toggle('left-0');
-    });
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 
     function switchTab(tabId) {
       hideToast();
@@ -775,17 +1012,9 @@
       document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabId) {
-          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300';
-        } else {
-          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70';
-        }
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
       });
 
-      if (window.innerWidth < 1024) {
-        document.getElementById('sidebar').classList.add('hidden');
-        document.getElementById('sidebar').classList.remove('flex', 'fixed', 'inset-y-0', 'left-0');
-      }
       if (tabId === 'fa') renderFADiagram();
       if (tabId === 'sim') initSimulation();
     }
@@ -802,7 +1031,6 @@
       alphabet: ['a', 'b'],
       startState: 'q0',
       acceptStates: ['q3'],
-      // transitions: Array of { from, symbol, to }
       transitions: [
         { from: 'q0', symbol: 'a', to: 'q0' },
         { from: 'q0', symbol: 'b', to: 'q0' },
@@ -818,7 +1046,6 @@
       }
     };
 
-    // Determine if currentFA is DFA, NFA, or ε-NFA
     function classifyFA(fa) {
       if (fa.transitions.some(t => t.symbol === EPSILON)) return 'ε-NFA';
       const seen = new Set();
@@ -827,7 +1054,6 @@
         if (seen.has(key)) return 'NFA';
         seen.add(key);
       }
-      // Check completeness for strict DFA
       for (const s of fa.states) {
         for (const sym of fa.alphabet) {
           if (!seen.has(`${s}|${sym}`)) return 'NFA (Incomplete DFA)';
@@ -842,7 +1068,6 @@
       document.getElementById('faStartInput').value = currentFA.startState || '';
       document.getElementById('faAcceptInput').value = currentFA.acceptStates.join(', ');
 
-      // Group transitions by (from, symbol) -> [to...]
       const grouped = new Map();
       for (const t of currentFA.transitions) {
         const key = `${t.from}, ${t.symbol}`;
@@ -858,9 +1083,7 @@
       const kind = classifyFA(currentFA);
       const badge = document.getElementById('faTypeBadge');
       badge.textContent = kind;
-      badge.className = kind === 'DFA'
-        ? 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
-        : 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      badge.className = kind === 'DFA' ? 'badge badge-accent' : 'badge';
 
       renderFATransitionTable();
       renderFADiagram();
@@ -891,7 +1114,7 @@
           const line = rawLines[i].trim();
           if (!line) continue;
           const parts = line.split('->');
-          if (parts.length !== 2) throw new Error(`Line ${i + 1}: Expected format "state, symbol -> target1, target2".`);
+          if (parts.length !== 2) throw new Error(`Line ${i + 1}: Expected "state, symbol -> target1, target2".`);
           const lhs = parts[0].split(',').map(s => s.trim());
           if (lhs.length !== 2) throw new Error(`Line ${i + 1}: Left side must be "state, symbol".`);
           const [from, rawSym] = lhs;
@@ -924,9 +1147,9 @@
         });
 
         syncFAInputsFromModel();
-        showToast('Automaton Updated', `Successfully parsed ${classifyFA(currentFA)} with ${currentFA.states.length} states.`, 'success');
+        showToast('Updated', `Parsed ${classifyFA(currentFA)} with ${currentFA.states.length} states.`, 'success');
       } catch (err) {
-        showToast('Invalid Finite Automaton Definition', err.message, 'error');
+        showToast('Invalid FA definition', err.message, 'error');
       }
     }
 
@@ -935,28 +1158,28 @@
       const hasEps = currentFA.transitions.some(t => t.symbol === EPSILON);
       const cols = [...currentFA.alphabet, ...(hasEps ? [EPSILON] : [])];
 
-      let html = `<table class="w-full text-xs font-mono border-collapse">
+      let html = `<table class="data-table">
         <thead>
-          <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-            <th class="py-2 px-3 text-left">State</th>
-            ${cols.map(c => `<th class="py-2 px-3 text-center">${c}</th>`).join('')}
+          <tr>
+            <th>State</th>
+            ${cols.map(c => `<th style="text-align:center;">${c}</th>`).join('')}
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">`;
+        <tbody>`;
 
       for (const st of currentFA.states) {
         const isStart = st === currentFA.startState;
         const isAcc = currentFA.acceptStates.includes(st);
-        const prefix = `${isStart ? '→' : ''}${isAcc ? '*' : ''}`;
-        html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <td class="py-2 px-3 font-semibold ${isAcc ? 'text-emerald-600 dark:text-emerald-400' : ''}">${prefix}${st}</td>`;
+        const prefix = `${isStart ? '→ ' : ''}${isAcc ? '*' : ''}`;
+        html += `<tr>
+          <td style="font-weight:600;${isAcc ? 'color:var(--ok-text);' : ''}">${prefix}${st}</td>`;
 
         for (const sym of cols) {
           const targets = currentFA.transitions
             .filter(t => t.from === st && t.symbol === sym)
             .map(t => t.to);
           const cell = targets.length > 0 ? `{${targets.join(', ')}}` : '∅';
-          html += `<td class="py-2 px-3 text-center text-slate-600 dark:text-slate-300">${cell}</td>`;
+          html += `<td style="text-align:center;">${cell}</td>`;
         }
         html += `</tr>`;
       }
@@ -977,7 +1200,7 @@
         currentFA.states.forEach((st, i) => {
           currentFA.positions[st] = {
             x: startX + i * stepX,
-            y: h / 2 + (i % 2 === 0 ? -25 : 25)
+            y: h / 2 + (i % 2 === 0 ? -24 : 24)
           };
         });
       } else {
@@ -1006,16 +1229,14 @@
       btn.addEventListener('click', () => {
         faActiveTool = btn.dataset.faTool;
         document.querySelectorAll('.fa-tool-btn').forEach(b => {
-          b.className = b === btn
-            ? 'fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white'
-            : 'fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700';
+          b.classList.toggle('active', b === btn);
         });
         const hints = {
-          select: 'Drag states to reposition. Double-click a state to toggle accepting status.',
-          addState: 'Click anywhere on the grid canvas to create a new state.',
-          addTrans: 'Click and drag from a source state to a target state (or click twice on the same state for a self-loop).',
-          toggleAccept: 'Click any state to toggle whether it is an accepting (final) state.',
-          setStart: 'Click any state to designate it as the initial state q₀.'
+          select: 'Drag states to move them. Double-click a state to toggle accepting.',
+          addState: 'Click anywhere on the canvas to add a state.',
+          addTrans: 'Drag from one state to another (or click twice on a state for a self-loop).',
+          toggleAccept: 'Click any state to toggle accepting status.',
+          setStart: 'Click any state to set it as the start state q₀.'
         };
         document.getElementById('faToolHint').textContent = hints[faActiveTool];
       });
@@ -1025,12 +1246,13 @@
       const svg = document.getElementById(svgId);
       if (!svg) return;
       const isDark = document.documentElement.classList.contains('dark');
-      const strokeColor = isDark ? '#94a3b8' : '#475569';
-      const nodeFill = isDark ? '#1e293b' : '#ffffff';
-      const textColor = isDark ? '#f8fafc' : '#0f172a';
-      const labelBg = isDark ? '#0f172a' : '#f8fafc';
+      const strokeColor = isDark ? '#9a9a92' : '#52524c';
+      const nodeFill = isDark ? '#1c1c1a' : '#ffffff';
+      const textColor = isDark ? '#ecece8' : '#1c1c1a';
+      const labelBg = isDark ? '#141413' : '#f7f7f5';
+      const accentColor = isDark ? '#3b82f6' : '#2563eb';
+      const acceptColor = isDark ? '#4ade80' : '#15803d';
 
-      // Group parallel edges between same (from, to)
       const edgeGroups = new Map();
       for (const t of fa.transitions) {
         const key = `${t.from}->${t.to}`;
@@ -1047,19 +1269,17 @@
 
         const label = symbols.join(', ');
         const isEdgeActive = activeEdges.some(ae => ae.from === from && ae.to === to);
-        const color = isEdgeActive ? '#6366f1' : strokeColor;
+        const color = isEdgeActive ? accentColor : strokeColor;
         const marker = isEdgeActive ? 'url(#arrow-active)' : 'url(#arrow)';
 
         if (from === to) {
-          // Self-loop above node
           const path = `M ${p1.x - 14} ${p1.y - 18} C ${p1.x - 32} ${p1.y - 68}, ${p1.x + 32} ${p1.y - 68}, ${p1.x + 14} ${p1.y - 18}`;
           edgesMarkup += `
-            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.5 : 1.7}" marker-end="${marker}" />
-            <rect x="${p1.x - label.length * 4 - 6}" y="${p1.y - 68}" width="${label.length * 8 + 12}" height="18" rx="5" fill="${labelBg}" />
-            <text x="${p1.x}" y="${p1.y - 55}" text-anchor="middle" fill="${isEdgeActive ? '#6366f1' : textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${label}</text>
+            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.2 : 1.6}" marker-end="${marker}" />
+            <rect x="${p1.x - label.length * 4 - 6}" y="${p1.y - 68}" width="${label.length * 8 + 12}" height="18" rx="4" fill="${labelBg}" />
+            <text x="${p1.x}" y="${p1.y - 55}" text-anchor="middle" fill="${isEdgeActive ? accentColor : textColor}" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">${label}</text>
           `;
         } else {
-          // Check if reverse edge exists to curve both slightly
           const hasReverse = edgeGroups.has(`${to}->${from}`);
           const dx = p2.x - p1.x;
           const dy = p2.y - p1.y;
@@ -1079,9 +1299,9 @@
           const ly = hasReverse ? (0.25 * p1.y + 0.5 * my + 0.25 * p2.y) - 8 : my - 10;
 
           edgesMarkup += `
-            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.5 : 1.7}" marker-end="${marker}" />
-            <rect x="${lx - label.length * 4 - 5}" y="${ly - 12}" width="${label.length * 8 + 10}" height="17" rx="4" fill="${labelBg}" opacity="0.9" />
-            <text x="${lx}" y="${ly}" text-anchor="middle" fill="${isEdgeActive ? '#6366f1' : textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${label}</text>
+            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.2 : 1.6}" marker-end="${marker}" />
+            <rect x="${lx - label.length * 4 - 5}" y="${ly - 12}" width="${label.length * 8 + 10}" height="17" rx="3" fill="${labelBg}" opacity="0.92" />
+            <text x="${lx}" y="${ly}" text-anchor="middle" fill="${isEdgeActive ? accentColor : textColor}" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">${label}</text>
           `;
         }
       });
@@ -1096,19 +1316,19 @@
 
         if (isStart) {
           nodesMarkup += `
-            <line x1="${pos.x - 52}" y1="${pos.y}" x2="${pos.x - 24}" y2="${pos.y}" stroke="#6366f1" stroke-width="2.2" />
-            <polygon points="${pos.x - 23},${pos.y} ${pos.x - 31},${pos.y - 5} ${pos.x - 31},${pos.y + 5}" fill="#6366f1" />
+            <line x1="${pos.x - 50}" y1="${pos.y}" x2="${pos.x - 24}" y2="${pos.y}" stroke="${accentColor}" stroke-width="2" />
+            <polygon points="${pos.x - 23},${pos.y} ${pos.x - 31},${pos.y - 4.5} ${pos.x - 31},${pos.y + 4.5}" fill="${accentColor}" />
           `;
         }
 
-        const ringColor = isActive ? '#6366f1' : (isAcc ? '#10b981' : strokeColor);
-        const fill = isActive ? (isDark ? '#312e81' : '#e0e7ff') : nodeFill;
+        const ringColor = isActive ? accentColor : (isAcc ? acceptColor : strokeColor);
+        const fill = isActive ? (isDark ? '#1e3a5f' : '#dbeafe') : nodeFill;
 
         nodesMarkup += `
-          <g class="fa-node cursor-pointer" data-state="${st}">
-            <circle cx="${pos.x}" cy="${pos.y}" r="22" fill="${fill}" stroke="${ringColor}" stroke-width="${isActive ? 3 : 2}" />
-            ${isAcc ? `<circle cx="${pos.x}" cy="${pos.y}" r="17.5" fill="none" stroke="${ringColor}" stroke-width="1.6" />` : ''}
-            <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="${textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${st}</text>
+          <g class="fa-node" data-state="${st}" style="cursor:pointer;">
+            <circle cx="${pos.x}" cy="${pos.y}" r="22" fill="${fill}" stroke="${ringColor}" stroke-width="${isActive ? 2.6 : 1.8}" />
+            ${isAcc ? `<circle cx="${pos.x}" cy="${pos.y}" r="17.5" fill="none" stroke="${ringColor}" stroke-width="1.4" />` : ''}
+            <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="${textColor}" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">${st}</text>
           </g>
         `;
       }
@@ -1123,7 +1343,7 @@
               <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
             </marker>
             <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1" />
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="${accentColor}" />
             </marker>
           </defs>
           ${edgesMarkup}
@@ -1136,7 +1356,6 @@
       renderGraphToSvg('faSvg', currentFA);
     }
 
-    // SVG Interactive Mouse/Touch Handlers
     const faSvgEl = document.getElementById('faSvg');
     function getSvgCoords(evt) {
       const rect = faSvgEl.getBoundingClientRect();
@@ -1191,14 +1410,12 @@
       } else if (edgeSourceNode) {
         const p1 = currentFA.positions[edgeSourceNode];
         document.getElementById('faTempEdgeLayer').innerHTML =
-          `<line x1="${p1.x}" y1="${p1.y}" x2="${coords.x}" y2="${coords.y}" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 4" />`;
+          `<line x1="${p1.x}" y1="${p1.y}" x2="${coords.x}" y2="${coords.y}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4 4" />`;
       }
     });
 
     faSvgEl.addEventListener('mouseup', (e) => {
-      if (draggingNode) {
-        draggingNode = null;
-      }
+      if (draggingNode) draggingNode = null;
       if (edgeSourceNode) {
         document.getElementById('faTempEdgeLayer').innerHTML = '';
         const nodeEl = e.target.closest('.fa-node');
@@ -1367,7 +1584,7 @@
       const logs = [];
       const alphabet = nfa.alphabet.filter(s => s !== EPSILON);
       const startClosure = computeEpsilonClosure(nfa, [nfa.startState]);
-      logs.push(`1. ε-closure({${nfa.startState}}) = {${startClosure.join(', ')}} → Start DFA state D0`);
+      logs.push(`1. ε-closure({${nfa.startState}}) = {${startClosure.join(', ')}} -> Start DFA state D0`);
 
       const stateSets = [startClosure];
       const keyToName = new Map();
@@ -1390,7 +1607,7 @@
           }
           const closure = computeEpsilonClosure(nfa, [...moveSet]);
           const k = setKey(closure);
-          const labelStr = closure.length > 0 ? `{${closure.join(', ')}}` : '∅ (Dead State)';
+          const labelStr = closure.length > 0 ? `{${closure.join(', ')}}` : '∅ (Dead)';
 
           if (!keyToName.has(k)) {
             const newName = closure.length === 0 ? 'D_dead' : `D${stateSets.length}`;
@@ -1416,7 +1633,7 @@
         }
       });
 
-      logs.push(`2. Accepting DFA states (containing at least one NFA accept state): {${dfaAccept.join(', ') || '∅'}}`);
+      logs.push(`2. Accepting DFA states: {${dfaAccept.join(', ') || '∅'}}`);
 
       return {
         dfa: {
@@ -1439,10 +1656,10 @@
         syncFAInputsFromModel();
 
         const card = document.getElementById('faExplanationCard');
-        document.getElementById('faExplanationTitle').textContent = 'Subset Construction (NFA / ε-NFA → DFA) Trace';
+        document.getElementById('faExplanationTitle').textContent = 'Subset Construction Trace';
         document.getElementById('faExplanationSteps').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
         card.classList.remove('hidden');
-        showToast('Subset Construction Complete', `Generated equivalent complete DFA with ${dfa.states.length} states.`, 'success');
+        showToast('Subset Construction', `Generated complete DFA with ${dfa.states.length} states.`, 'success');
       } catch (err) {
         showToast('Conversion Error', err.message, 'error');
       }
@@ -1453,14 +1670,12 @@
      *************************************************************************/
     function minimizeDFA(fa) {
       const logs = [];
-      // Ensure complete DFA first via subset construction if needed
       let dfa = fa;
       if (classifyFA(fa) !== 'DFA') {
         logs.push('• Input is not a complete DFA; running Subset Construction first...');
         dfa = subsetConstruction(fa).dfa;
       }
 
-      // Step 1: Remove unreachable states via BFS
       const reachable = new Set([dfa.startState]);
       const q = [dfa.startState];
       while (q.length > 0) {
@@ -1478,7 +1693,6 @@
 
       logs.push(`1. Reachable states: {${states.join(', ')}}`);
 
-      // Step 2: Initial partition P0 = { F, Q \ F }
       let partitions = [];
       if (accept.length > 0) partitions.push(accept);
       if (nonAccept.length > 0) partitions.push(nonAccept);
@@ -1510,10 +1724,9 @@
           subGroups.forEach(sg => nextPartitions.push(sg));
         }
         partitions = nextPartitions;
-        logs.push(`   Iteration ${iter++} Partition Π: ${partitions.map(p => `{${p.join(', ')}}`).join(' | ')}`);
+        logs.push(`   Iteration ${iter++}: ${partitions.map(p => `{${p.join(', ')}}`).join(' | ')}`);
       }
 
-      // Build minimized DFA
       const minStates = partitions.map((_, i) => `M${i}`);
       const stateToMin = new Map();
       partitions.forEach((group, i) => group.forEach(st => stateToMin.set(st, `M${i}`)));
@@ -1533,7 +1746,7 @@
         }
       });
 
-      logs.push(`3. Merged equivalent states: ${partitions.map((g, i) => `M${i}={${g.join(',')}}`).join(', ')}`);
+      logs.push(`3. Merged states: ${partitions.map((g, i) => `M${i}={${g.join(',')}}`).join(', ')}`);
 
       return {
         minDFA: {
@@ -1556,17 +1769,17 @@
         syncFAInputsFromModel();
 
         const card = document.getElementById('faExplanationCard');
-        document.getElementById('faExplanationTitle').textContent = 'Hopcroft Partition Refinement (DFA Minimization) Trace';
+        document.getElementById('faExplanationTitle').textContent = 'DFA Minimization Trace';
         document.getElementById('faExplanationSteps').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
         card.classList.remove('hidden');
-        showToast('DFA Minimized', `Reduced automaton to ${minDFA.states.length} minimal states.`, 'success');
+        showToast('Minimized', `Reduced automaton to ${minDFA.states.length} states.`, 'success');
       } catch (err) {
         showToast('Minimization Error', err.message, 'error');
       }
     }
 
     /*************************************************************************
-     * SECTION 3: REGULAR EXPRESSION ENGINE (SHUNTING-YARD + THOMPSON'S + GNFA)
+     * SECTION 3: REGULAR EXPRESSION ENGINE
      *************************************************************************/
     function setRegexExample(expr) {
       document.getElementById('regexInput').value = expr;
@@ -1578,12 +1791,10 @@
       inp.focus();
     }
 
-    // Tokenize regex & validate parentheses/operators
     function parseRegexToPostfix(rawRegex) {
       const cleaned = rawRegex.replace(/\s+/g, '').replace(/eps/g, EPSILON).replace(/\|/g, '+');
       if (!cleaned) throw new Error('Regular expression cannot be empty.');
 
-      // Validate balanced parentheses and illegal adjacent operators
       let depth = 0;
       const tokens = [];
       for (let i = 0; i < cleaned.length; i++) {
@@ -1593,27 +1804,25 @@
           tokens.push(ch);
         } else if (ch === ')') {
           depth--;
-          if (depth < 0) throw new Error('Unmatched closing parenthesis ")" in regular expression.');
+          if (depth < 0) throw new Error('Unmatched closing parenthesis ")".');
           if (i > 0 && cleaned[i - 1] === '(') throw new Error('Empty parentheses "()" are not allowed.');
           tokens.push(ch);
         } else if (ch === '+' || ch === '*') {
           if (i === 0 || cleaned[i - 1] === '(' || cleaned[i - 1] === '+') {
-            throw new Error(`Invalid placement of operator "${ch}" at position ${i + 1}.`);
+            throw new Error(`Invalid placement of "${ch}" at position ${i + 1}.`);
           }
           if (ch === '+' && i === cleaned.length - 1) {
-            throw new Error('Trailing union operator "+" at end of expression.');
+            throw new Error('Trailing union operator "+".');
           }
           tokens.push(ch);
         } else if (ch === '.') {
-          // Explicit concatenation dot
           tokens.push('.');
         } else {
           tokens.push(ch);
         }
       }
-      if (depth !== 0) throw new Error('Unclosed opening parenthesis "(" in regular expression.');
+      if (depth !== 0) throw new Error('Unclosed opening parenthesis "(".');
 
-      // Insert explicit concatenation '.' where needed
       const isOperand = (t) => t !== '(' && t !== ')' && t !== '+' && t !== '*' && t !== '.';
       const explicit = [];
       for (let i = 0; i < tokens.length; i++) {
@@ -1627,7 +1836,6 @@
         }
       }
 
-      // Shunting-Yard Algorithm: precedence * (3) > . (2) > + (1)
       const prec = { '*': 3, '.': 2, '+': 1 };
       const output = [];
       const opStack = [];
@@ -1658,7 +1866,6 @@
       return { explicitStr: explicit.join(''), postfix: output };
     }
 
-    // Thompson's Construction: Postfix Regex -> ε-NFA
     function thompsonConstruct(postfix) {
       let stateCounter = 0;
       const newState = () => `s${stateCounter++}`;
@@ -1679,18 +1886,17 @@
             { from: frag.end, symbol: EPSILON, to: end }
           ];
           stack.push({ start, end, transitions });
-          logs.push(`• Kleene Star (*): Wrapped fragment (${frag.start}→${frag.end}) with new states ${start}, ${end}`);
+          logs.push(`• Star (*): wrapped (${frag.start} -> ${frag.end}) with ${start}, ${end}`);
         } else if (tok === '.') {
           const frag2 = stack.pop();
           const frag1 = stack.pop();
-          // Connect frag1.end to frag2.start via ε
           const transitions = [
             ...frag1.transitions,
             ...frag2.transitions,
             { from: frag1.end, symbol: EPSILON, to: frag2.start }
           ];
           stack.push({ start: frag1.start, end: frag2.end, transitions });
-          logs.push(`• Concatenation (.): Linked ${frag1.end} —ε→ ${frag2.start}`);
+          logs.push(`• Concat (.): linked ${frag1.end} -ε-> ${frag2.start}`);
         } else if (tok === '+') {
           const frag2 = stack.pop();
           const frag1 = stack.pop();
@@ -1705,9 +1911,8 @@
             { from: frag2.end, symbol: EPSILON, to: end }
           ];
           stack.push({ start, end, transitions });
-          logs.push(`• Union (+): Branched ${start} to ${frag1.start}, ${frag2.start} and merged into ${end}`);
+          logs.push(`• Union (+): branched ${start} to ${frag1.start}, ${frag2.start} -> ${end}`);
         } else {
-          // Literal symbol or ε
           const start = newState();
           const end = newState();
           if (tok !== EPSILON) alphabet.add(tok);
@@ -1716,7 +1921,7 @@
             end,
             transitions: [{ from: start, symbol: tok, to: end }]
           });
-          logs.push(`• Base Symbol '${tok}': Created ${start} —${tok}→ ${end}`);
+          logs.push(`• Symbol '${tok}': ${start} -${tok}-> ${end}`);
         }
       }
 
@@ -1753,7 +1958,7 @@
         document.getElementById('regexStepsLog').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
         document.getElementById('regexOutputBox').classList.remove('hidden');
 
-        showToast('Thompson Construction Complete', `Built ε-NFA with ${nfa.states.length} states.`, 'success');
+        showToast('Built ε-NFA', `Thompson construction produced ${nfa.states.length} states.`, 'success');
       } catch (err) {
         showToast('Invalid Regular Expression', err.message, 'error');
       }
@@ -1767,12 +1972,12 @@
         const { nfa, logs } = thompsonConstruct(postfix);
         const sub = subsetConstruction(nfa);
         let resultFA = sub.dfa;
-        const allLogs = [...logs, '--- Subset Construction (ε-NFA → DFA) ---', ...sub.logs];
+        const allLogs = [...logs, '--- Subset Construction ---', ...sub.logs];
 
         if (minimize) {
           const minRes = minimizeDFA(resultFA);
           resultFA = minRes.minDFA;
-          allLogs.push('--- Hopcroft Minimization ---', ...minRes.logs);
+          allLogs.push('--- DFA Minimization ---', ...minRes.logs);
         }
 
         currentFA = resultFA;
@@ -1785,16 +1990,15 @@
         document.getElementById('regexOutputBox').classList.remove('hidden');
 
         showToast(
-          minimize ? 'Minimized DFA Built' : 'DFA Built',
+          minimize ? 'Built Minimized DFA' : 'Built DFA',
           `Compiled regex into a ${resultFA.states.length}-state DFA.`,
           'success'
         );
       } catch (err) {
-        showToast('Regex Compilation Error', err.message, 'error');
+        showToast('Regex Error', err.message, 'error');
       }
     }
 
-    // State Elimination: Active FA -> Regular Expression
     function formatRegexUnion(a, b) {
       if (!a) return b;
       if (!b) return a;
@@ -1826,7 +2030,7 @@
         hideToast();
         if (currentFA.states.length === 0) throw new Error('No states in active automaton.');
         if (currentFA.acceptStates.length === 0) {
-          document.getElementById('extractedRegexDisplay').textContent = '∅ (Empty Language — no accepting states)';
+          document.getElementById('extractedRegexDisplay').textContent = '∅ (no accepting states)';
           document.getElementById('stateElimLog').innerHTML = '<div>No accepting states exist, so L(M) = ∅.</div>';
           document.getElementById('stateElimResultBox').classList.remove('hidden');
           return;
@@ -1837,7 +2041,6 @@
         const gAccept = '__GA__';
         const states = [gStart, ...currentFA.states, gAccept];
 
-        // Edge map: edge[u][v] = regex string
         const edge = {};
         for (const u of states) edge[u] = {};
 
@@ -1855,10 +2058,9 @@
 
         logs.push(`1. Added GNFA start ${gStart} and accept ${gAccept}.`);
 
-        // Eliminate every original state one by one
         for (const rip of currentFA.states) {
           const loop = edge[rip][rip] ? formatRegexStar(edge[rip][rip]) : EPSILON;
-          logs.push(`• Eliminating state "${rip}" (self-loop = ${loop})`);
+          logs.push(`• Eliminating "${rip}" (loop = ${loop})`);
 
           for (const i of states) {
             if (i === rip || !edge[i][rip]) continue;
@@ -1867,11 +2069,10 @@
               const part1 = formatRegexConcat(edge[i][rip], loop);
               const pathViaRip = formatRegexConcat(part1, edge[rip][j]);
               edge[i][j] = formatRegexUnion(edge[i][j], pathViaRip);
-              logs.push(`   Updated R(${i}, ${j}) = ${edge[i][j]}`);
+              logs.push(`   R(${i}, ${j}) = ${edge[i][j]}`);
             }
           }
 
-          // Remove rip from graph
           for (const s of states) delete edge[s][rip];
           delete edge[rip];
         }
@@ -1880,14 +2081,14 @@
         document.getElementById('extractedRegexDisplay').textContent = finalRegex;
         document.getElementById('stateElimLog').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
         document.getElementById('stateElimResultBox').classList.remove('hidden');
-        showToast('State Elimination Complete', 'Extracted equivalent regular expression.', 'success');
+        showToast('Extracted Regex', 'State elimination complete.', 'success');
       } catch (err) {
         showToast('State Elimination Error', err.message, 'error');
       }
     }
 
     /*************************************************************************
-     * SECTION 4: CONTEXT-FREE GRAMMAR (CFG), DERIVATIONS & PARSE TREES
+     * SECTION 4: CONTEXT-FREE GRAMMAR (CFG)
      *************************************************************************/
     let currentCFG = null;
 
@@ -1917,7 +2118,7 @@
         const line = lines[i];
         const parts = line.split(/->|→/);
         if (parts.length !== 2) {
-          throw new Error(`Line ${i + 1}: Production must use "->" (e.g., S -> a S b | ε).`);
+          throw new Error(`Line ${i + 1}: Production must use "->".`);
         }
         const lhs = parts[0].trim();
         if (!/^[A-Z][A-Za-z0-9_']*$/.test(lhs)) {
@@ -1929,7 +2130,6 @@
         const rhsAlternatives = parts[1].split('|').map(alt => alt.trim());
         for (const alt of rhsAlternatives) {
           if (alt === '') throw new Error(`Line ${i + 1}: Empty alternative after "|". Use ε for epsilon.`);
-          // Tokenize by spaces if spaces exist, else character-by-character
           let tokens;
           if (alt.includes(' ')) {
             tokens = alt.split(/\s+/).map(t => normalizeSymbol(t));
@@ -1967,19 +2167,20 @@
         document.getElementById('cfgNonTerminals').textContent = `{ ${cfg.nonTerminals.join(', ')} }`;
         document.getElementById('cfgTerminals').textContent = `{ ${cfg.terminals.join(', ') || '∅'} }`;
         document.getElementById('cfgStartSymbol').textContent = cfg.startSymbol;
-        showToast('Valid Context-Free Grammar', `Identified ${cfg.nonTerminals.length} non-terminals and ${cfg.productions.length} productions.`, 'success');
+        showToast('Valid CFG', `${cfg.nonTerminals.length} non-terminals, ${cfg.productions.length} productions.`, 'success');
       } catch (err) {
-        showToast('CFG Syntax Error', err.message, 'error');
+        showToast('CFG Error', err.message, 'error');
       }
     }
 
-    // Bounded Leftmost Derivation Search (BFS) for Target String + Parse Tree Builder
     function deriveCFGString() {
       try {
         hideToast();
         const cfg = parseCFG(document.getElementById('cfgInput').value);
         currentCFG = cfg;
-        parseAndAnalyzeCFG();
+        document.getElementById('cfgNonTerminals').textContent = `{ ${cfg.nonTerminals.join(', ')} }`;
+        document.getElementById('cfgTerminals').textContent = `{ ${cfg.terminals.join(', ') || '∅'} }`;
+        document.getElementById('cfgStartSymbol').textContent = cfg.startSymbol;
 
         const rawTarget = document.getElementById('cfgTargetString').value.trim();
         const targetNorm = normalizeSymbol(rawTarget);
@@ -1987,8 +2188,6 @@
           ? []
           : (rawTarget.includes(' ') ? rawTarget.split(/\s+/) : rawTarget.split(''));
 
-        // BFS over leftmost sentential forms
-        // Tree node structure: { symbol, children: [] }
         const rootNode = { symbol: cfg.startSymbol, children: [] };
         const queue = [{
           form: [cfg.startSymbol],
@@ -2013,17 +2212,14 @@
           iterations++;
           const curr = queue.shift();
 
-          // Check match
           if (curr.form.length === targetTokens.length && curr.form.every((v, idx) => v === targetTokens[idx])) {
             found = curr;
             break;
           }
 
-          // Find leftmost non-terminal
           const ntIdx = curr.form.findIndex(sym => cfg.nonTerminals.includes(sym));
           if (ntIdx === -1) continue;
 
-          // Prune if terminal prefix before leftmost NT doesn't match targetTokens
           let prefixMismatch = false;
           for (let i = 0; i < ntIdx; i++) {
             if (i >= targetTokens.length || curr.form[i] !== targetTokens[i]) {
@@ -2033,7 +2229,6 @@
           }
           if (prefixMismatch) continue;
 
-          // Prune if number of terminals already exceeds target length
           const terminalCount = curr.form.filter(s => !cfg.nonTerminals.includes(s)).length;
           if (terminalCount > targetTokens.length) continue;
 
@@ -2085,14 +2280,14 @@
         const svg = document.getElementById('parseTreeSvg');
 
         if (!found) {
-          box.innerHTML = `<span class="text-rose-500 font-semibold">String "${rawTarget || EPSILON}" could not be derived within search bounds (either not in L(G) or requires deeper recursion).</span>`;
+          box.innerHTML = `<span style="color:var(--err-text); font-weight:600;">String "${rawTarget || EPSILON}" could not be derived within search bounds.</span>`;
           svg.innerHTML = '';
           return;
         }
 
         box.innerHTML = `
-          <div class="text-emerald-600 dark:text-emerald-400 font-semibold mb-1">✓ Leftmost Derivation Found (${found.history.length - 1} steps):</div>
-          <div class="leading-relaxed">${found.history.join('  ⇒  ')}</div>
+          <div style="color:var(--ok-text); font-weight:600; margin-bottom:4px;">Leftmost derivation (${found.history.length - 1} steps):</div>
+          <div>${found.history.join('  ⇒  ')}</div>
         `;
         renderParseTreeSVG(found.root);
       } catch (err) {
@@ -2103,10 +2298,9 @@
     function renderParseTreeSVG(root) {
       const svg = document.getElementById('parseTreeSvg');
       const isDark = document.documentElement.classList.contains('dark');
-      const lineStroke = isDark ? '#475569' : '#cbd5e1';
-      const textFill = isDark ? '#f8fafc' : '#0f172a';
+      const lineStroke = isDark ? '#44443e' : '#c2c2ba';
+      const textFill = isDark ? '#ecece8' : '#1c1c1a';
 
-      // Assign leaf X coordinates in-order, then center parents
       let leafX = 50;
       const spacingX = 56;
       const levelY = 62;
@@ -2130,39 +2324,35 @@
       function draw(node) {
         const isLeaf = !node.children || node.children.length === 0;
         for (const ch of node.children) {
-          edges += `<line x1="${node.x}" y1="${node.y}" x2="${ch.x}" y2="${ch.y}" stroke="${lineStroke}" stroke-width="1.8" />`;
+          edges += `<line x1="${node.x}" y1="${node.y}" x2="${ch.x}" y2="${ch.y}" stroke="${lineStroke}" stroke-width="1.6" />`;
           draw(ch);
         }
         const bg = isLeaf
-          ? (isDark ? '#064e3b' : '#d1fae5')
-          : (isDark ? '#451a03' : '#fef3c7');
-        const border = isLeaf ? '#10b981' : '#f59e0b';
+          ? (isDark ? '#143321' : '#dcfce7')
+          : (isDark ? '#1e293b' : '#f1f5f9');
+        const border = isLeaf
+          ? (isDark ? '#4ade80' : '#16a34a')
+          : (isDark ? '#64748b' : '#64748b');
 
         nodes += `
           <g>
-            <circle cx="${node.x}" cy="${node.y}" r="16" fill="${bg}" stroke="${border}" stroke-width="1.8" />
-            <text x="${node.x}" y="${node.y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${node.symbol}</text>
+            <circle cx="${node.x}" cy="${node.y}" r="16" fill="${bg}" stroke="${border}" stroke-width="1.6" />
+            <text x="${node.x}" y="${node.y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">${node.symbol}</text>
           </g>
         `;
       }
       draw(root);
 
-      svg.setAttribute('viewBox', `0 0 ${Math.max(500, leafX + 20)} 330`);
+      svg.setAttribute('viewBox', `0 0 ${Math.max(500, leafX + 20)} 320`);
       svg.innerHTML = edges + nodes;
     }
 
-    // Standard 3-State CFG -> NPDA Construction (Sipser Theorem 2.20)
     function convertCFGToPDA() {
       try {
         hideToast();
         const cfg = parseCFG(document.getElementById('cfgInput').value);
         currentCFG = cfg;
 
-        // 3 states: q_start, q_loop, q_accept
-        // 1. δ(q_start, ε, ε) -> (q_loop, S$)
-        // 2. For each production A -> w: δ(q_loop, ε, A) -> (q_loop, w)
-        // 3. For each terminal a: δ(q_loop, a, a) -> (q_loop, ε)
-        // 4. δ(q_loop, ε, $) -> (q_accept, ε)
         const lines = [];
         lines.push(`q_start, ε, ε -> q_loop, ${cfg.startSymbol}$`);
         for (const p of cfg.productions) {
@@ -2181,14 +2371,14 @@
 
         switchTab('pda');
         parsePDAInput();
-        showToast('CFG Converted to NPDA', 'Constructed standard 3-state NPDA (q_start → q_loop → q_accept).', 'success');
+        showToast('Converted to NPDA', 'Built 3-state NPDA (q_start → q_loop → q_accept).', 'success');
       } catch (err) {
-        showToast('CFG → PDA Conversion Error', err.message, 'error');
+        showToast('Conversion Error', err.message, 'error');
       }
     }
 
     /*************************************************************************
-     * SECTION 5: PUSHDOWN AUTOMATA (PDA) PARSER & BFS CONFIG SIMULATOR
+     * SECTION 5: PUSHDOWN AUTOMATA (PDA)
      *************************************************************************/
     let currentPDA = null;
 
@@ -2229,7 +2419,7 @@
         const acceptStates = document.getElementById('pdaAcceptInput').value
           .split(',').map(s => s.trim()).filter(Boolean);
 
-        if (!startState) throw new Error('PDA initial state q₀ is required.');
+        if (!startState) throw new Error('PDA start state q₀ is required.');
 
         const lines = document.getElementById('pdaTransitionsInput').value.split('\n');
         const transitions = [];
@@ -2242,7 +2432,7 @@
           const lhs = parts[0].split(',').map(s => s.trim());
           const rhs = parts[1].split(',').map(s => s.trim());
           if (lhs.length !== 3 || rhs.length !== 2) {
-            throw new Error(`Line ${i + 1}: Expected 3 comma-separated items on LHS and 2 on RHS.`);
+            throw new Error(`Line ${i + 1}: Expected 3 items on LHS and 2 on RHS.`);
           }
 
           const [from, rawIn, rawPop] = lhs;
@@ -2258,18 +2448,17 @@
         currentPDA = { startState, initialStack, acceptStates, transitions };
         return currentPDA;
       } catch (err) {
-        showToast('Invalid PDA Transition Rule', err.message, 'error');
+        showToast('Invalid PDA Rule', err.message, 'error');
         return null;
       }
     }
 
-    // BFS over NPDA Instantaneous Descriptions (state, inputIndex, stack)
     function simulatePDA(pda, inputStr) {
       const startConfig = {
         state: pda.startState,
         idx: 0,
         stack: [...pda.initialStack],
-        ruleUsed: 'Initial Configuration',
+        ruleUsed: 'Initial',
         parent: null
       };
 
@@ -2286,7 +2475,6 @@
 
         if (curr.idx > deepestConfig.idx) deepestConfig = curr;
 
-        // Acceptance by Final State (and empty stack optional if no acceptStates specified)
         const atEndOfInput = curr.idx === inputStr.length;
         const inAcceptState = pda.acceptStates.length > 0
           ? pda.acceptStates.includes(curr.state)
@@ -2310,7 +2498,7 @@
           if (t.pop !== EPSILON) nextStack.shift();
           if (t.push.length > 0) nextStack.unshift(...t.push);
 
-          if (nextStack.length > 40) continue; // Prevent infinite ε-push loops
+          if (nextStack.length > 40) continue;
 
           const sig = `${t.to}|${nextIdx}|${nextStack.join('')}`;
           if (visited.has(sig)) continue;
@@ -2338,8 +2526,8 @@
         accepted: Boolean(acceptedConfig),
         path,
         reason: acceptedConfig
-          ? `Accepted! Consumed all ${inputStr.length} input symbol(s) and reached accepting state "${acceptedConfig.state}".`
-          : `Rejected! Explored ${stepsExplored} reachable configurations; no valid path consumed all input into an accepting state.`
+          ? `Accepted. Consumed ${inputStr.length} symbol(s) and reached "${acceptedConfig.state}".`
+          : `Rejected after exploring ${stepsExplored} configurations.`
       };
     }
 
@@ -2351,33 +2539,32 @@
       const res = simulatePDA(pda, cleanIn);
 
       const banner = document.getElementById('pdaResultBanner');
-      banner.className = res.accepted
-        ? 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-        : 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300';
+      banner.className = 'notice ' + (res.accepted ? 'notice-ok' : 'notice-err');
+      banner.style.margin = '0';
       banner.textContent = res.reason;
       banner.classList.remove('hidden');
 
-      let html = `<table class="w-full text-xs font-mono border-collapse">
+      let html = `<table class="data-table">
         <thead>
-          <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-500">
-            <th class="py-2 px-3 text-left">Step</th>
-            <th class="py-2 px-3 text-left">State</th>
-            <th class="py-2 px-3 text-left">Unread Input</th>
-            <th class="py-2 px-3 text-left">Stack (Top→)</th>
-            <th class="py-2 px-3 text-left">Transition</th>
+          <tr>
+            <th>#</th>
+            <th>State</th>
+            <th>Unread</th>
+            <th>Stack</th>
+            <th>Rule</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">`;
+        <tbody>`;
 
       res.path.forEach((cfg, idx) => {
         const rem = cleanIn.slice(cfg.idx) || EPSILON;
         const stStr = cfg.stack.join('') || EPSILON;
-        html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <td class="py-2 px-3 text-slate-400">${idx}</td>
-          <td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">${cfg.state}</td>
-          <td class="py-2 px-3">${rem}</td>
-          <td class="py-2 px-3 font-semibold text-rose-600 dark:text-rose-400">${stStr}</td>
-          <td class="py-2 px-3 text-[11px] text-slate-500">${cfg.ruleUsed}</td>
+        html += `<tr>
+          <td class="muted">${idx}</td>
+          <td style="font-weight:600;">${cfg.state}</td>
+          <td>${rem}</td>
+          <td style="font-weight:600; color:var(--accent-text);">${stStr}</td>
+          <td class="muted">${cfg.ruleUsed}</td>
         </tr>`;
       });
       html += `</tbody></table>`;
@@ -2414,7 +2601,7 @@
       if (simState.timer) {
         clearInterval(simState.timer);
         simState.timer = null;
-        document.getElementById('simPlayBtn').textContent = '⏯ Auto-Play';
+        document.getElementById('simPlayBtn').textContent = 'Auto-play';
       }
     }
 
@@ -2424,14 +2611,14 @@
         return;
       }
       if (simState.steps.length === 0) initSimulation();
-      document.getElementById('simPlayBtn').textContent = '⏸ Pause';
+      document.getElementById('simPlayBtn').textContent = 'Pause';
       simState.timer = setInterval(() => {
         if (simState.currentIndex < simState.steps.length - 1) {
           simStepForward();
         } else {
           stopSimAutoPlay();
         }
-      }, 950);
+      }, 900);
     }
 
     function resetSimulator() {
@@ -2452,16 +2639,15 @@
       if (model === 'fa') {
         document.getElementById('simDiagramWrapper').classList.remove('hidden');
         document.getElementById('simStackWrapper').classList.add('hidden');
-        document.getElementById('simVisualTitle').textContent = `Live ${classifyFA(currentFA)} State Execution`;
+        document.getElementById('simVisualTitle').textContent = `${classifyFA(currentFA)} Execution`;
 
-        // Build step-by-step active state sets (handles DFA, NFA, and ε-NFA)
         const steps = [];
         let activeStates = computeEpsilonClosure(currentFA, [currentFA.startState]);
         steps.push({
           charIdx: -1,
           activeStates,
           activeEdges: [],
-          desc: `Start at ε-closure({${currentFA.startState}}) = {${activeStates.join(', ')}}`
+          desc: `Start: ε-closure({${currentFA.startState}}) = {${activeStates.join(', ')}}`
         });
 
         for (let i = 0; i < inputStr.length; i++) {
@@ -2483,8 +2669,8 @@
             activeStates: nextStates,
             activeEdges: usedEdges,
             desc: nextStates.length > 0
-              ? `Read '${ch}' → transitions lead to ε-closure {${nextStates.join(', ')}}`
-              : `Read '${ch}' → Dead end (∅)! No valid outgoing transitions.`
+              ? `Read '${ch}' -> {${nextStates.join(', ')}}`
+              : `Read '${ch}' -> ∅ (no transition)`
           });
           activeStates = nextStates;
         }
@@ -2493,12 +2679,12 @@
         simState.steps = steps;
         simState.accepted = acceptingReached.length > 0;
         simState.reason = simState.accepted
-          ? `String "${inputStr || EPSILON}" is ACCEPTED because final active state set {${activeStates.join(', ')}} intersects accepting states {${acceptingReached.join(', ')}}.`
-          : `String "${inputStr || EPSILON}" is REJECTED because final active state set {${activeStates.join(', ') || '∅'}} contains no accepting states (F = {${currentFA.acceptStates.join(', ') || '∅'}}).`;
+          ? `"${inputStr || EPSILON}" accepted: active state set {${activeStates.join(', ')}} includes {${acceptingReached.join(', ')}}.`
+          : `"${inputStr || EPSILON}" rejected: active state set {${activeStates.join(', ') || '∅'}} has no accept states.`;
       } else {
         document.getElementById('simDiagramWrapper').classList.add('hidden');
         document.getElementById('simStackWrapper').classList.remove('hidden');
-        document.getElementById('simVisualTitle').textContent = 'Live NPDA Stack Frame Execution';
+        document.getElementById('simVisualTitle').textContent = 'NPDA Stack';
 
         const pda = parsePDAInput();
         if (!pda) return;
@@ -2508,8 +2694,8 @@
           state: cfg.state,
           stack: cfg.stack,
           desc: idx === 0
-            ? `Initial state "${cfg.state}", Stack = [${cfg.stack.join(', ') || EPSILON}]`
-            : `${cfg.ruleUsed} ⇒ State "${cfg.state}", Stack = [${cfg.stack.join(', ') || EPSILON}]`
+            ? `Start "${cfg.state}", Stack [${cfg.stack.join(', ') || EPSILON}]`
+            : `${cfg.ruleUsed} => "${cfg.state}", Stack [${cfg.stack.join(', ') || EPSILON}]`
         }));
         simState.accepted = res.accepted;
         simState.reason = res.reason;
@@ -2544,73 +2730,56 @@
 
       document.getElementById('simStepCounter').textContent = `Step ${simState.currentIndex} / ${simState.steps.length - 1}`;
 
-      // Render Input Tape
       const tape = document.getElementById('simTapeContainer');
       const chars = simState.input.length > 0 ? simState.input.split('') : [EPSILON];
       tape.innerHTML = chars.map((ch, idx) => {
         const isCurrent = simState.input.length > 0 && idx === step.charIdx;
         const isConsumed = simState.input.length > 0 && idx < step.charIdx;
-        let cls = 'w-9 h-9 rounded-lg font-mono text-sm font-bold flex items-center justify-center border transition ';
-        if (isCurrent) cls += 'bg-cyan-600 text-white border-cyan-500 scale-105 shadow-md';
-        else if (isConsumed) cls += 'bg-slate-200/70 dark:bg-slate-800/50 text-slate-400 border-slate-200 dark:border-slate-800';
-        else cls += 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700';
+        const cls = 'tape-cell' + (isCurrent ? ' current' : isConsumed ? ' consumed' : '');
         return `<div class="${cls}">${ch}</div>`;
       }).join('');
 
-      // Render Visual (Graph or Stack)
       if (simState.model === 'fa') {
         renderSimDiagram();
       } else {
         const stackBox = document.getElementById('simVisualStack');
         const frames = step.stack.length > 0 ? step.stack : [EPSILON];
         stackBox.innerHTML = `
-          <div class="text-center text-xs font-mono mb-2 px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">
-            Current State: ${step.state}
+          <div style="text-align:center; margin-bottom:6px;">
+            <span class="badge badge-accent">State: ${step.state}</span>
           </div>
           ${frames.map((sym, i) => `
-            <div class="py-2 px-4 rounded-lg border text-center font-mono text-sm font-bold ${
-              i === 0
-                ? 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-300'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
-            }">
-              ${sym} ${i === 0 ? '<span class="text-[10px] font-normal opacity-70">(TOP)</span>' : ''}
+            <div class="stack-frame${i === 0 ? ' top' : ''}">
+              ${sym}${i === 0 ? ' <span style="font-size:10px; font-weight:400;">(top)</span>' : ''}
             </div>
           `).join('')}
         `;
       }
 
-      // Render History Log
       const logEl = document.getElementById('simHistoryLog');
       logEl.innerHTML = simState.steps.map((s, idx) => `
-        <div class="p-2 rounded-lg border ${
-          idx === simState.currentIndex
-            ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-800 dark:text-cyan-200 font-semibold'
-            : 'bg-slate-50 dark:bg-slate-950 border-slate-200/70 dark:border-slate-800 text-slate-500'
-        }">
+        <div class="log-item${idx === simState.currentIndex ? ' current' : ''}">
           [${idx}] ${s.desc}
         </div>
       `).join('');
 
-      // Render Final Verdict once at final step (or preview status)
       const isFinal = simState.currentIndex === simState.steps.length - 1;
       const verdictStatus = document.getElementById('simVerdictStatus');
       const verdictReason = document.getElementById('simVerdictReason');
 
       if (isFinal) {
-        verdictStatus.textContent = simState.accepted ? '✅ STRING ACCEPTED' : '❌ STRING REJECTED';
-        verdictStatus.className = simState.accepted
-          ? 'text-xl font-bold text-emerald-600 dark:text-emerald-400'
-          : 'text-xl font-bold text-rose-600 dark:text-rose-400';
+        verdictStatus.textContent = simState.accepted ? 'Accepted' : 'Rejected';
+        verdictStatus.className = 'verdict-title ' + (simState.accepted ? 'verdict-ok' : 'verdict-err');
         verdictReason.textContent = simState.reason;
       } else {
-        verdictStatus.textContent = '⏳ Simulating Step-by-Step...';
-        verdictStatus.className = 'text-lg font-bold text-cyan-600 dark:text-cyan-400';
+        verdictStatus.textContent = 'Running...';
+        verdictStatus.className = 'verdict-title verdict-run';
         verdictReason.textContent = step.desc;
       }
     }
 
     /*************************************************************************
-     * INITIALIZE ALL MODULES ON PAGE LOAD
+     * INITIALIZE
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
       syncFAInputsFromModel();
