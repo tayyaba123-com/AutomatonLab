@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutomataLab — Interactive Automata & Formal Language Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbars and subtle grid canvas background */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    .canvas-grid {
+      background-size: 24px 24px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+    }
+    .dark .canvas-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- App Container -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
+          δ
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight leading-none">AutomataLab</h1>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Formal Languages Engine</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleMobile" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm" title="Toggle Theme">
+          🌓
+        </button>
+        <button id="mobileMenuBtn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 lg:h-screen lg:sticky lg:top-0 z-20">
+      <!-- Brand -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-mono font-bold text-lg shadow-md shadow-indigo-500/20">
+            δ
+          </div>
+          <div>
+            <h1 class="font-bold text-lg tracking-tight leading-tight">AutomataLab</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Deterministic Theory Studio</p>
+          </div>
+        </div>
+        <button id="themeToggleDesktop" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-medium" title="Toggle Light/Dark Theme">
+          <span class="dark:hidden">🌙</span>
+          <span class="hidden dark:inline">☀️</span>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Regular Languages
+        </div>
+        <button data-tab="fa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+          <span class="w-6 h-6 rounded-lg bg-indigo-600/10 dark:bg-indigo-400/10 flex items-center justify-center font-mono text-xs font-bold">FA</span>
+          <div>
+            <div>Finite Automata</div>
+            <div class="text-[11px] opacity-75 font-normal">DFA, NFA, ε-NFA & Minimization</div>
+          </div>
+        </button>
+
+        <button data-tab="regex" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-lg bg-emerald-600/10 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-mono text-xs font-bold">RE</span>
+          <div>
+            <div>Regular Expressions</div>
+            <div class="text-[11px] opacity-75 font-normal">Thompson's & State Elimination</div>
+          </div>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Context-Free Languages
+        </div>
+        <button data-tab="cfg" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-lg bg-amber-600/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-mono text-xs font-bold">G</span>
+          <div>
+            <div>Context-Free Grammar</div>
+            <div class="text-[11px] opacity-75 font-normal">Derivations, Parse Trees, CFG→PDA</div>
+          </div>
+        </button>
+
+        <button data-tab="pda" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-lg bg-rose-600/10 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-mono text-xs font-bold">Σ*</span>
+          <div>
+            <div>Pushdown Automata</div>
+            <div class="text-[11px] opacity-75 font-normal">NPDA Transitions & Stack Trace</div>
+          </div>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Execution & Verification
+        </div>
+        <button data-tab="sim" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70">
+          <span class="w-6 h-6 rounded-lg bg-cyan-600/10 dark:bg-cyan-400/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-mono text-xs font-bold">▶</span>
+          <div>
+            <div>Interactive Simulator</div>
+            <div class="text-[11px] opacity-75 font-normal">Step-by-Step String Tester</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Chomsky Hierarchy Quick Reference Card -->
+      <div class="p-3 m-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs">
+        <div class="font-semibold text-slate-800 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+          <span>📐</span> Chomsky Equivalence
+        </div>
+        <ul class="space-y-1 text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+          <li><strong class="text-indigo-600 dark:text-indigo-400">Type 3 (Regular):</strong> DFA ≡ NFA ≡ ε-NFA ≡ Regex</li>
+          <li><strong class="text-amber-600 dark:text-amber-400">Type 2 (Context-Free):</strong> CFG ≡ NPDA</li>
+          <li class="text-slate-500 dark:text-slate-400 italic pt-0.5">Note: Type 3 ⊂ Type 2. Arbitrary CFGs/PDAs cannot be converted to DFAs.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- Global Error / Notification Banner -->
+      <div id="globalToast" class="hidden mb-5 p-3.5 rounded-xl border text-sm flex items-start justify-between gap-3 transition-all">
+        <div class="flex items-start gap-2.5">
+          <span id="toastIcon" class="text-base mt-0.5">⚠️</span>
+          <div>
+            <div id="toastTitle" class="font-semibold">Notification</div>
+            <div id="toastMsg" class="text-xs opacity-90 mt-0.5"></div>
+          </div>
+        </div>
+        <button onclick="hideToast()" class="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded">✕</button>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 1: FINITE AUTOMATA (DFA, NFA, ε-NFA)               -->
+      <!-- ========================================================= -->
+      <section id="tab-fa" class="module-section space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-2">
+              Module 1 • Regular Languages (Type 3)
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Finite Automata Workbench</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Build DFA, NFA, or ε-NFA visually or formally. Execute Subset Construction (NFA/ε-NFA → DFA) and Hopcroft/Table-Filling DFA Minimization.
+            </p>
+          </div>
+
+          <!-- Presets Dropdown -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="faPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ends_abb">Preset: NFA ending in "abb"</option>
+              <option value="div_3">Preset: DFA binary divisible by 3</option>
+              <option value="eps_nfa">Preset: ε-NFA (a*b* union c*)</option>
+              <option value="reducible_dfa">Preset: Non-minimal DFA (6 states → 3)</option>
+            </select>
+            <button onclick="loadFAPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+              Load Preset
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Diagram + Interactive Graph Editor -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Interactive SVG Diagram Canvas (7 cols) -->
+          <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden">
+            <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900/80">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-fa-tool="select" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">
+                  ✋ Move / Inspect
+                </button>
+                <button data-fa-tool="addState" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                  ➕ Add State
+                </button>
+                <button data-fa-tool="addTrans" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                  ↗ Add Transition
+                </button>
+                <button data-fa-tool="toggleAccept" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                  ◎ Toggle Accept
+                </button>
+                <button data-fa-tool="setStart" class="fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                  ▶ Set Start
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="faTypeBadge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  NFA
+                </span>
+                <button onclick="autoLayoutFA()" class="px-2.5 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Auto-arrange states">
+                  Auto-Layout
+                </button>
+              </div>
+            </div>
+
+            <!-- Helper hint bar -->
+            <div id="faToolHint" class="px-4 py-1.5 text-[11px] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-b border-slate-200 dark:border-slate-800">
+              Drag states to reposition. Double-click a state to toggle accepting status.
+            </div>
+
+            <!-- SVG Canvas -->
+            <div class="relative flex-1 min-h-[360px] canvas-grid">
+              <svg id="faSvg" class="w-full h-[380px] cursor-crosshair">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                  </marker>
+                  <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1" />
+                  </marker>
+                  <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                  </marker>
+                </defs>
+                <g id="faEdgesLayer"></g>
+                <g id="faTempEdgeLayer"></g>
+                <g id="faNodesLayer"></g>
+              </svg>
+
+              <!-- Inline Prompt Modal for Visual Edge Symbol -->
+              <div id="edgeSymbolModal" class="hidden absolute inset-0 bg-slate-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-xl w-full max-w-xs space-y-3">
+                  <div class="text-sm font-semibold">Transition Symbol(s)</div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Enter comma-separated symbols (use <code class="font-mono text-indigo-500">ε</code> or <code class="font-mono text-indigo-500">eps</code> for epsilon):
+                  </p>
+                  <input id="edgeSymbolInput" type="text" placeholder="e.g. a, b or ε" class="w-full px-3 py-2 rounded-lg text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <div class="flex justify-end gap-2">
+                    <button onclick="cancelEdgeModal()" class="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800">Cancel</button>
+                    <button onclick="confirmEdgeModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Algorithm Action Buttons -->
+            <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="runSubsetConstruction()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+                  Convert NFA / ε-NFA → DFA
+                </button>
+                <button onclick="runDFAMinimization()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                  Minimize DFA
+                </button>
+                <button onclick="sendFAToSimulator()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition">
+                  Test in Simulator →
+                </button>
+              </div>
+              <button onclick="clearFA()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Formal Definition Input & Transition Table (5 cols) -->
+          <div class="xl:col-span-5 space-y-6">
+            <!-- Formal 5-Tuple Editor -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-sm">Formal 5-Tuple Definition M = (Q, Σ, δ, q₀, F)</h3>
+                <button onclick="applyFormalFAInput()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90">
+                  Sync to Diagram
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">States (Q)</label>
+                  <input id="faStatesInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q0, q1, q2" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Alphabet (Σ)</label>
+                  <input id="faAlphabetInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="a, b" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Initial State (q₀)</label>
+                  <input id="faStartInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q0" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Accept States (F)</label>
+                  <input id="faAcceptInput" type="text" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" placeholder="q2" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Transitions δ (format: <code class="font-mono">from, symbol -> to</code> per line; use <code class="font-mono">ε</code> for epsilon)
+                </label>
+                <textarea id="faTransitionsInput" rows="5" class="w-full px-3 py-2 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="q0, a -> q0, q1&#10;q0, b -> q0&#10;q1, b -> q2"></textarea>
+              </div>
+            </div>
+
+            <!-- Transition Table -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <h3 class="font-semibold text-sm mb-3">Transition Table δ</h3>
+              <div id="faTransitionTableContainer" class="overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Algorithm Step-by-Step Explanation Panel -->
+        <div id="faExplanationCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-500/30 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="faExplanationTitle" class="font-semibold text-base text-indigo-600 dark:text-indigo-400">Algorithm Trace</h3>
+            <span class="text-xs text-slate-400">Deterministic Mathematical Proof</span>
+          </div>
+          <div id="faExplanationSteps" class="space-y-2 text-xs font-mono bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 max-h-72 overflow-y-auto leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 2: REGULAR EXPRESSIONS                             -->
+      <!-- ========================================================= -->
+      <section id="tab-regex" class="module-section hidden space-y-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-2">
+            Module 2 • Kleene's Theorem (Regex ≡ NFA ≡ DFA)
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Regular Expression Engine</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Convert Regular Expressions to ε-NFA (Thompson's Construction) and DFA (Subset Construction), or extract a Regex from the active Finite Automaton via State Elimination.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Regex to Automata Card -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <h3 class="font-semibold text-base">1. Regular Expression → ε-NFA & DFA</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Supported operators: Union (<code class="font-mono text-emerald-500">+</code> or <code class="font-mono text-emerald-500">|</code>), Concatenation (implicit <code class="font-mono">ab</code> or <code class="font-mono">.</code>), Kleene Star (<code class="font-mono text-emerald-500">*</code>), Parentheses <code class="font-mono">()</code>, Epsilon (<code class="font-mono text-emerald-500">ε</code> or <code class="font-mono">eps</code>).
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="regexInput" type="text" value="(a+b)*abb" placeholder="e.g. (a+b)*abb" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button onclick="insertEpsilonRegex()" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                + ε
+              </button>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="text-slate-400 py-1">Examples:</span>
+              <button onclick="setRegexExample('(a+b)*abb')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(a+b)*abb</button>
+              <button onclick="setRegexExample('a(a+b)*b')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">a(a+b)*b</button>
+              <button onclick="setRegexExample('(0+1)*00(0+1)*')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(0+1)*00(0+1)*</button>
+              <button onclick="setRegexExample('(a+ε)b*')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 font-mono">(a+ε)b*</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button onclick="compileRegexToNFA()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
+                Build ε-NFA (Thompson's)
+              </button>
+              <button onclick="compileRegexToDFA(false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">
+                Build DFA
+              </button>
+              <button onclick="compileRegexToDFA(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm">
+                Build Minimized DFA
+              </button>
+            </div>
+
+            <!-- Parsed Postfix & Construction Steps -->
+            <div id="regexOutputBox" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="text-slate-500">Explicit Concatenation:</span>
+                  <code id="regexExplicitOut" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400 ml-1"></code>
+                </div>
+                <div>
+                  <span class="text-slate-500">Postfix (Shunting-Yard):</span>
+                  <code id="regexPostfixOut" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400 ml-1"></code>
+                </div>
+              </div>
+              <div id="regexStepsLog" class="text-xs font-mono bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 max-h-60 overflow-y-auto space-y-1"></div>
+              <button onclick="switchTab('fa')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                View & Edit Resulting Automaton in Finite Automata Workbench →
+              </button>
+            </div>
+          </div>
+
+          <!-- Automata to Regex (State Elimination) Card -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <h3 class="font-semibold text-base">2. DFA / NFA → Regular Expression</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Uses the <strong>Generalized NFA (GNFA) State Elimination Method</strong> on your currently loaded Finite Automaton in Module 1.
+            </p>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+              <div class="font-medium">Algorithm Steps:</div>
+              <ol class="list-decimal list-inside text-slate-600 dark:text-slate-400 space-y-0.5 text-[11px]">
+                <li>Add new unique start state <code class="font-mono">q_start</code> (ε → old q₀) and unique accept state <code class="font-mono">q_accept</code> (old F → ε).</li>
+                <li>Merge parallel edges using Union (<code class="font-mono">+</code>).</li>
+                <li>Eliminate intermediate states <code class="font-mono">q_rip</code> using <code class="font-mono">R_ij ← R_ij + R_ik(R_kk)*R_kj</code>.</li>
+              </ol>
+            </div>
+            <button onclick="convertCurrentFAToRegex()" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90">
+              Extract Regex from Active Automaton
+            </button>
+
+            <div id="stateElimResultBox" class="hidden space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Extracted Regular Expression:</div>
+              <div id="extractedRegexDisplay" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-300 break-all"></div>
+              <div id="stateElimLog" class="text-[11px] font-mono bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 3: CONTEXT-FREE GRAMMAR (CFG)                      -->
+      <!-- ========================================================= -->
+      <section id="tab-cfg" class="module-section hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
+              Module 3 • Context-Free Languages (Type 2)
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Context-Free Grammar (CFG) Studio</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Define grammar productions, inspect formal 4-tuple components (V, Σ, R, S), generate leftmost derivations with visual parse trees, and convert to an equivalent NPDA.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="cfgPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="anbn">Preset: L = { aⁿbⁿ | n ≥ 0 }</option>
+              <option value="balanced">Preset: Balanced Parentheses</option>
+              <option value="palindrome">Preset: Palindromes over {a, b}</option>
+              <option value="expr">Preset: Arithmetic Expressions</option>
+            </select>
+            <button onclick="loadCFGPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">
+              Load Preset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Grammar Editor & Tuple Breakdown (5 cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-sm">Production Rules (R)</h3>
+                <span class="text-[11px] text-slate-400">Uppercase = Non-Terminal</span>
+              </div>
+              <textarea id="cfgInput" rows="6" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="S -> a S b | ε">S -> a S b | ε</textarea>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Separate tokens by spaces or single characters (e.g., <code class="font-mono">S -> a S b | ε</code> or <code class="font-mono">E -> E + T | T</code>). First LHS symbol is the Start Symbol.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="parseAndAnalyzeCFG()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">
+                  Validate & Analyze CFG
+                </button>
+                <button onclick="convertCFGToPDA()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+                  Convert CFG → NPDA
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Tuple Breakdown -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 text-xs">
+              <h3 class="font-semibold text-sm">Formal Grammar 4-Tuple G = (V, Σ, R, S)</h3>
+              <div class="grid grid-cols-1 gap-2.5 font-mono">
+                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                  <span class="text-slate-400">Non-Terminals (V):</span>
+                  <span id="cfgNonTerminals" class="font-semibold text-amber-600 dark:text-amber-400 ml-1">—</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                  <span class="text-slate-400">Terminals (Σ):</span>
+                  <span id="cfgTerminals" class="font-semibold text-emerald-600 dark:text-emerald-400 ml-1">—</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                  <span class="text-slate-400">Start Symbol (S):</span>
+                  <span id="cfgStartSymbol" class="font-semibold text-indigo-600 dark:text-indigo-400 ml-1">—</span>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                <strong>Theoretical Rule:</strong> Every CFG can be converted to an equivalent Nondeterministic Pushdown Automaton (NPDA), but <em>cannot</em> be converted to a DFA in general (e.g., <code class="font-mono">aⁿbⁿ</code> violates the Pumping Lemma for Regular Languages).
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Derivation Generator & Parse Tree SVG (7 cols) -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="font-semibold text-base">Leftmost Derivation & Parse Tree</h3>
+              <div class="flex items-center gap-2">
+                <input id="cfgTargetString" type="text" value="aabb" placeholder="Target string (e.g. aabb)" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-44" />
+                <button onclick="deriveCFGString()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">
+                  Derive & Render Tree
+                </button>
+              </div>
+            </div>
+
+            <!-- Derivation Steps -->
+            <div id="cfgDerivationBox" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs overflow-x-auto">
+              <span class="text-slate-400">Enter a target string (leave blank for ε) and click "Derive & Render Tree".</span>
+            </div>
+
+            <!-- Visual Parse Tree SVG -->
+            <div class="flex-1 min-h-[320px] rounded-xl border border-slate-200 dark:border-slate-800 canvas-grid overflow-auto flex items-center justify-center">
+              <svg id="parseTreeSvg" class="w-full h-[330px]"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 4: PUSHDOWN AUTOMATA (PDA)                         -->
+      <!-- ========================================================= -->
+      <section id="tab-pda" class="module-section hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 mb-2">
+              Module 4 • Nondeterministic Pushdown Automata
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Pushdown Automata (PDA) Studio</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Inspect or define 7-tuple NPDA transitions <code class="font-mono text-xs">δ(q, a, X) → (p, γ)</code> and simulate stack push/pop configurations step by step.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="pdaPresetSelect" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="anbn">Preset: NPDA for { aⁿbⁿ | n ≥ 0 }</option>
+              <option value="wcwr">Preset: Even Palindromes { w·wᴿ }</option>
+              <option value="parens">Preset: Balanced Parentheses ( )</option>
+            </select>
+            <button onclick="loadPDAPreset()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+              Load Preset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- PDA Formal Definition (6 cols) -->
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm">PDA Definition P = (Q, Σ, Γ, δ, q₀, Z₀, F)</h3>
+              <button onclick="parsePDAInput()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+                Validate PDA
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">Start State (q₀)</label>
+                <input id="pdaStartInput" type="text" value="q0" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">Initial Stack (Z₀)</label>
+                <input id="pdaInitialStackInput" type="text" value="Z" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">Accept States (F)</label>
+                <input id="pdaAcceptInput" type="text" value="q2" class="w-full px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">
+                Transitions: <code class="font-mono">state, input, pop -> nextState, push</code> (leftmost char of <code class="font-mono">push</code> is stack top)
+              </label>
+              <textarea id="pdaTransitionsInput" rows="8" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+          </div>
+
+          <!-- PDA Instant Execution & Stack Viewer (6 cols) -->
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col space-y-4">
+            <h3 class="font-semibold text-sm">PDA Stack & Configuration Trace</h3>
+            <div class="flex gap-2">
+              <input id="pdaTestStringInput" type="text" value="aaabbb" placeholder="Enter input string (e.g. aaabbb)" class="flex-1 px-3.5 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <button onclick="runPDASimulation()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+                Simulate PDA
+              </button>
+              <button onclick="sendPDAToSimulator()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white">
+                Step Player →
+              </button>
+            </div>
+
+            <div id="pdaResultBanner" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+            <!-- Step-by-Step Stack Table -->
+            <div id="pdaTraceContainer" class="flex-1 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <div class="p-6 text-center text-xs text-slate-400">
+                Click "Simulate PDA" to trace instantaneous descriptions (IDs) and stack frames.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 5: INTERACTIVE STEP-BY-STEP SIMULATOR              -->
+      <!-- ========================================================= -->
+      <section id="tab-sim" class="module-section hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 mb-2">
+              Module 5 • Unified Execution Engine
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Interactive String Simulator</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Step forward and backward through state transitions, ε-closures, and PDA stack frames to understand exactly why a string is accepted or rejected.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500">Target Model:</label>
+            <select id="simModelSelect" onchange="resetSimulator()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="fa">Active Finite Automaton (DFA / NFA / ε-NFA)</option>
+              <option value="pda">Active Pushdown Automaton (NPDA)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Input Tape & Playback Controls -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="simInputString" type="text" value="aabb" placeholder="Enter string to test (leave blank for ε)" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <div class="flex flex-wrap gap-2">
+              <button onclick="initSimulation()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm">
+                Load & Run
+              </button>
+              <button onclick="simStepBack()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                ◀ Prev
+              </button>
+              <button onclick="simStepForward()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                Next ▶
+              </button>
+              <button id="simPlayBtn" onclick="toggleSimAutoPlay()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25">
+                ⏯ Auto-Play
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Input Tape -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Input Tape Head</div>
+            <div id="simTapeContainer" class="flex items-center gap-1.5 overflow-x-auto py-2 px-1"></div>
+          </div>
+        </div>
+
+        <!-- Live Execution Visual & Reasoning -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Live Diagram or Stack View (7 cols) -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span id="simVisualTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Live Automaton State Highlight</span>
+              <span id="simStepCounter" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">Step 0 / 0</span>
+            </div>
+            <div id="simDiagramWrapper" class="canvas-grid rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <svg id="simSvg" class="w-full h-[340px]"></svg>
+            </div>
+            <!-- PDA Stack Visual when simulating PDA -->
+            <div id="simStackWrapper" class="hidden min-h-[340px] rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-950/50">
+              <div class="text-xs font-semibold text-slate-500 mb-3">Current Stack Contents (Top at Top)</div>
+              <div id="simVisualStack" class="w-44 flex flex-col gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Right: Step Explanation & Verdict (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div id="simVerdictCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Computation Verdict</div>
+              <div id="simVerdictStatus" class="text-xl font-bold text-slate-700 dark:text-slate-200">Ready to Simulate</div>
+              <p id="simVerdictReason" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Enter an input string above and click "Load & Run" to trace the automaton's execution path.
+              </p>
+            </div>
+
+            <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Step-by-Step Transition Log</h3>
+              <div id="simHistoryLog" class="flex-1 space-y-2 overflow-y-auto max-h-[240px] text-xs font-mono"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DETERMINISTIC AUTOMATA THEORY ALGORITHMS & INTERACTIVE CONTROLLER     -->
+  <!-- ===================================================================== -->
+  <script>
+    /*************************************************************************
+     * SECTION 1: CORE DATA STRUCTURES & UTILITY HELPERS
+     *************************************************************************/
+    const EPSILON = 'ε';
+
+    function normalizeSymbol(sym) {
+      const s = sym.trim();
+      if (s === '' || s === 'ε' || s === 'eps' || s === 'epsilon' || s === 'λ') return EPSILON;
+      return s;
+    }
+
+    function showToast(title, msg, type = 'error') {
+      const toast = document.getElementById('globalToast');
+      const icon = document.getElementById('toastIcon');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMsg');
+
+      toast.className = 'mb-5 p-3.5 rounded-xl border text-sm flex items-start justify-between gap-3 transition-all ';
+      if (type === 'error') {
+        toast.className += 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300';
+        icon.textContent = '⚠️';
+      } else if (type === 'success') {
+        toast.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
+        icon.textContent = '✅';
+      } else {
+        toast.className += 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300';
+        icon.textContent = 'ℹ️';
+      }
+      titleEl.textContent = title;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('globalToast').classList.add('hidden');
+    }
+
+    // Theme & Navigation Setup
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      renderFADiagram();
+      if (simState.steps.length > 0 && simState.model === 'fa') renderSimDiagram();
+    }
+    document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+    document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('hidden');
+      document.getElementById('sidebar').classList.toggle('flex');
+      document.getElementById('sidebar').classList.toggle('fixed');
+      document.getElementById('sidebar').classList.toggle('inset-y-0');
+      document.getElementById('sidebar').classList.toggle('left-0');
+    });
+
+    function switchTab(tabId) {
+      hideToast();
+      document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70';
+        }
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('hidden');
+        document.getElementById('sidebar').classList.remove('flex', 'fixed', 'inset-y-0', 'left-0');
+      }
+      if (tabId === 'fa') renderFADiagram();
+      if (tabId === 'sim') initSimulation();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /*************************************************************************
+     * SECTION 2: FINITE AUTOMATA MODEL, VISUAL EDITOR & ALGORITHMS
+     *************************************************************************/
+    let currentFA = {
+      states: ['q0', 'q1', 'q2', 'q3'],
+      alphabet: ['a', 'b'],
+      startState: 'q0',
+      acceptStates: ['q3'],
+      // transitions: Array of { from, symbol, to }
+      transitions: [
+        { from: 'q0', symbol: 'a', to: 'q0' },
+        { from: 'q0', symbol: 'b', to: 'q0' },
+        { from: 'q0', symbol: 'a', to: 'q1' },
+        { from: 'q1', symbol: 'b', to: 'q2' },
+        { from: 'q2', symbol: 'b', to: 'q3' }
+      ],
+      positions: {
+        q0: { x: 110, y: 190 },
+        q1: { x: 250, y: 190 },
+        q2: { x: 390, y: 190 },
+        q3: { x: 530, y: 190 }
+      }
+    };
+
+    // Determine if currentFA is DFA, NFA, or ε-NFA
+    function classifyFA(fa) {
+      if (fa.transitions.some(t => t.symbol === EPSILON)) return 'ε-NFA';
+      const seen = new Set();
+      for (const t of fa.transitions) {
+        const key = `${t.from}|${t.symbol}`;
+        if (seen.has(key)) return 'NFA';
+        seen.add(key);
+      }
+      // Check completeness for strict DFA
+      for (const s of fa.states) {
+        for (const sym of fa.alphabet) {
+          if (!seen.has(`${s}|${sym}`)) return 'NFA (Incomplete DFA)';
+        }
+      }
+      return 'DFA';
+    }
+
+    function syncFAInputsFromModel() {
+      document.getElementById('faStatesInput').value = currentFA.states.join(', ');
+      document.getElementById('faAlphabetInput').value = currentFA.alphabet.join(', ');
+      document.getElementById('faStartInput').value = currentFA.startState || '';
+      document.getElementById('faAcceptInput').value = currentFA.acceptStates.join(', ');
+
+      // Group transitions by (from, symbol) -> [to...]
+      const grouped = new Map();
+      for (const t of currentFA.transitions) {
+        const key = `${t.from}, ${t.symbol}`;
+        if (!grouped.has(key)) grouped.set(key, []);
+        if (!grouped.get(key).includes(t.to)) grouped.get(key).push(t.to);
+      }
+      const lines = [];
+      grouped.forEach((targets, key) => {
+        lines.push(`${key} -> ${targets.join(', ')}`);
+      });
+      document.getElementById('faTransitionsInput').value = lines.join('\n');
+
+      const kind = classifyFA(currentFA);
+      const badge = document.getElementById('faTypeBadge');
+      badge.textContent = kind;
+      badge.className = kind === 'DFA'
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+
+      renderFATransitionTable();
+      renderFADiagram();
+    }
+
+    function applyFormalFAInput() {
+      try {
+        hideToast();
+        const states = document.getElementById('faStatesInput').value
+          .split(',').map(s => s.trim()).filter(Boolean);
+        const alphabet = document.getElementById('faAlphabetInput').value
+          .split(',').map(s => s.trim()).filter(s => s && normalizeSymbol(s) !== EPSILON);
+        const startState = document.getElementById('faStartInput').value.trim();
+        const acceptStates = document.getElementById('faAcceptInput').value
+          .split(',').map(s => s.trim()).filter(Boolean);
+
+        if (states.length === 0) throw new Error('State set Q cannot be empty.');
+        if (!states.includes(startState)) throw new Error(`Initial state "${startState}" must belong to Q.`);
+        for (const acc of acceptStates) {
+          if (!states.includes(acc)) throw new Error(`Accept state "${acc}" must belong to Q.`);
+        }
+
+        const rawLines = document.getElementById('faTransitionsInput').value.split('\n');
+        const transitions = [];
+        const inferredAlpha = new Set(alphabet);
+
+        for (let i = 0; i < rawLines.length; i++) {
+          const line = rawLines[i].trim();
+          if (!line) continue;
+          const parts = line.split('->');
+          if (parts.length !== 2) throw new Error(`Line ${i + 1}: Expected format "state, symbol -> target1, target2".`);
+          const lhs = parts[0].split(',').map(s => s.trim());
+          if (lhs.length !== 2) throw new Error(`Line ${i + 1}: Left side must be "state, symbol".`);
+          const [from, rawSym] = lhs;
+          const symbol = normalizeSymbol(rawSym);
+          if (!states.includes(from)) throw new Error(`Line ${i + 1}: Unknown source state "${from}".`);
+          if (symbol !== EPSILON) inferredAlpha.add(symbol);
+
+          const targets = parts[1].split(',').map(s => s.trim()).filter(Boolean);
+          if (targets.length === 0) throw new Error(`Line ${i + 1}: At least one target state is required.`);
+          for (const to of targets) {
+            if (!states.includes(to)) throw new Error(`Line ${i + 1}: Unknown target state "${to}".`);
+            transitions.push({ from, symbol, to });
+          }
+        }
+
+        const oldPos = currentFA.positions || {};
+        currentFA = {
+          states: [...new Set(states)],
+          alphabet: [...inferredAlpha],
+          startState,
+          acceptStates: [...new Set(acceptStates)],
+          transitions,
+          positions: {}
+        };
+        currentFA.states.forEach((st, idx) => {
+          currentFA.positions[st] = oldPos[st] || {
+            x: 110 + (idx % 5) * 120,
+            y: 120 + Math.floor(idx / 5) * 130
+          };
+        });
+
+        syncFAInputsFromModel();
+        showToast('Automaton Updated', `Successfully parsed ${classifyFA(currentFA)} with ${currentFA.states.length} states.`, 'success');
+      } catch (err) {
+        showToast('Invalid Finite Automaton Definition', err.message, 'error');
+      }
+    }
+
+    function renderFATransitionTable() {
+      const container = document.getElementById('faTransitionTableContainer');
+      const hasEps = currentFA.transitions.some(t => t.symbol === EPSILON);
+      const cols = [...currentFA.alphabet, ...(hasEps ? [EPSILON] : [])];
+
+      let html = `<table class="w-full text-xs font-mono border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+            <th class="py-2 px-3 text-left">State</th>
+            ${cols.map(c => `<th class="py-2 px-3 text-center">${c}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">`;
+
+      for (const st of currentFA.states) {
+        const isStart = st === currentFA.startState;
+        const isAcc = currentFA.acceptStates.includes(st);
+        const prefix = `${isStart ? '→' : ''}${isAcc ? '*' : ''}`;
+        html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2 px-3 font-semibold ${isAcc ? 'text-emerald-600 dark:text-emerald-400' : ''}">${prefix}${st}</td>`;
+
+        for (const sym of cols) {
+          const targets = currentFA.transitions
+            .filter(t => t.from === st && t.symbol === sym)
+            .map(t => t.to);
+          const cell = targets.length > 0 ? `{${targets.join(', ')}}` : '∅';
+          html += `<td class="py-2 px-3 text-center text-slate-600 dark:text-slate-300">${cell}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function autoLayoutFA() {
+      const n = currentFA.states.length;
+      if (n === 0) return;
+      const svg = document.getElementById('faSvg');
+      const w = svg.clientWidth || 640;
+      const h = svg.clientHeight || 380;
+
+      if (n <= 5) {
+        const stepX = Math.min(130, (w - 140) / Math.max(1, n - 1));
+        const startX = Math.max(85, (w - stepX * (n - 1)) / 2);
+        currentFA.states.forEach((st, i) => {
+          currentFA.positions[st] = {
+            x: startX + i * stepX,
+            y: h / 2 + (i % 2 === 0 ? -25 : 25)
+          };
+        });
+      } else {
+        const cx = w / 2, cy = h / 2;
+        const rx = Math.min(w * 0.36, 230), ry = Math.min(h * 0.34, 130);
+        currentFA.states.forEach((st, i) => {
+          const angle = (2 * Math.PI * i) / n - Math.PI / 2;
+          currentFA.positions[st] = {
+            x: Math.round(cx + rx * Math.cos(angle)),
+            y: Math.round(cy + ry * Math.sin(angle))
+          };
+        });
+      }
+      renderFADiagram();
+    }
+
+    /*************************************************************************
+     * INTERACTIVE SVG GRAPH RENDERER & VISUAL EDITOR
+     *************************************************************************/
+    let faActiveTool = 'select';
+    let draggingNode = null;
+    let edgeSourceNode = null;
+    let pendingEdgePair = null;
+
+    document.querySelectorAll('.fa-tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        faActiveTool = btn.dataset.faTool;
+        document.querySelectorAll('.fa-tool-btn').forEach(b => {
+          b.className = b === btn
+            ? 'fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white'
+            : 'fa-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+        const hints = {
+          select: 'Drag states to reposition. Double-click a state to toggle accepting status.',
+          addState: 'Click anywhere on the grid canvas to create a new state.',
+          addTrans: 'Click and drag from a source state to a target state (or click twice on the same state for a self-loop).',
+          toggleAccept: 'Click any state to toggle whether it is an accepting (final) state.',
+          setStart: 'Click any state to designate it as the initial state q₀.'
+        };
+        document.getElementById('faToolHint').textContent = hints[faActiveTool];
+      });
+    });
+
+    function renderGraphToSvg(svgId, fa, activeStates = [], activeEdges = []) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const strokeColor = isDark ? '#94a3b8' : '#475569';
+      const nodeFill = isDark ? '#1e293b' : '#ffffff';
+      const textColor = isDark ? '#f8fafc' : '#0f172a';
+      const labelBg = isDark ? '#0f172a' : '#f8fafc';
+
+      // Group parallel edges between same (from, to)
+      const edgeGroups = new Map();
+      for (const t of fa.transitions) {
+        const key = `${t.from}->${t.to}`;
+        if (!edgeGroups.has(key)) edgeGroups.set(key, []);
+        if (!edgeGroups.get(key).includes(t.symbol)) edgeGroups.get(key).push(t.symbol);
+      }
+
+      let edgesMarkup = '';
+      edgeGroups.forEach((symbols, key) => {
+        const [from, to] = key.split('->');
+        const p1 = fa.positions[from];
+        const p2 = fa.positions[to];
+        if (!p1 || !p2) return;
+
+        const label = symbols.join(', ');
+        const isEdgeActive = activeEdges.some(ae => ae.from === from && ae.to === to);
+        const color = isEdgeActive ? '#6366f1' : strokeColor;
+        const marker = isEdgeActive ? 'url(#arrow-active)' : 'url(#arrow)';
+
+        if (from === to) {
+          // Self-loop above node
+          const path = `M ${p1.x - 14} ${p1.y - 18} C ${p1.x - 32} ${p1.y - 68}, ${p1.x + 32} ${p1.y - 68}, ${p1.x + 14} ${p1.y - 18}`;
+          edgesMarkup += `
+            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.5 : 1.7}" marker-end="${marker}" />
+            <rect x="${p1.x - label.length * 4 - 6}" y="${p1.y - 68}" width="${label.length * 8 + 12}" height="18" rx="5" fill="${labelBg}" />
+            <text x="${p1.x}" y="${p1.y - 55}" text-anchor="middle" fill="${isEdgeActive ? '#6366f1' : textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${label}</text>
+          `;
+        } else {
+          // Check if reverse edge exists to curve both slightly
+          const hasReverse = edgeGroups.has(`${to}->${from}`);
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const nx = -dy / dist;
+          const ny = dx / dist;
+          const curveOffset = hasReverse ? 26 : 0;
+
+          const mx = (p1.x + p2.x) / 2 + nx * curveOffset;
+          const my = (p1.y + p2.y) / 2 + ny * curveOffset;
+
+          const path = hasReverse
+            ? `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`
+            : `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+
+          const lx = hasReverse ? (0.25 * p1.x + 0.5 * mx + 0.25 * p2.x) : mx;
+          const ly = hasReverse ? (0.25 * p1.y + 0.5 * my + 0.25 * p2.y) - 8 : my - 10;
+
+          edgesMarkup += `
+            <path d="${path}" fill="none" stroke="${color}" stroke-width="${isEdgeActive ? 2.5 : 1.7}" marker-end="${marker}" />
+            <rect x="${lx - label.length * 4 - 5}" y="${ly - 12}" width="${label.length * 8 + 10}" height="17" rx="4" fill="${labelBg}" opacity="0.9" />
+            <text x="${lx}" y="${ly}" text-anchor="middle" fill="${isEdgeActive ? '#6366f1' : textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${label}</text>
+          `;
+        }
+      });
+
+      let nodesMarkup = '';
+      for (const st of fa.states) {
+        const pos = fa.positions[st];
+        if (!pos) continue;
+        const isStart = st === fa.startState;
+        const isAcc = fa.acceptStates.includes(st);
+        const isActive = activeStates.includes(st);
+
+        if (isStart) {
+          nodesMarkup += `
+            <line x1="${pos.x - 52}" y1="${pos.y}" x2="${pos.x - 24}" y2="${pos.y}" stroke="#6366f1" stroke-width="2.2" />
+            <polygon points="${pos.x - 23},${pos.y} ${pos.x - 31},${pos.y - 5} ${pos.x - 31},${pos.y + 5}" fill="#6366f1" />
+          `;
+        }
+
+        const ringColor = isActive ? '#6366f1' : (isAcc ? '#10b981' : strokeColor);
+        const fill = isActive ? (isDark ? '#312e81' : '#e0e7ff') : nodeFill;
+
+        nodesMarkup += `
+          <g class="fa-node cursor-pointer" data-state="${st}">
+            <circle cx="${pos.x}" cy="${pos.y}" r="22" fill="${fill}" stroke="${ringColor}" stroke-width="${isActive ? 3 : 2}" />
+            ${isAcc ? `<circle cx="${pos.x}" cy="${pos.y}" r="17.5" fill="none" stroke="${ringColor}" stroke-width="1.6" />` : ''}
+            <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="${textColor}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${st}</text>
+          </g>
+        `;
+      }
+
+      if (svgId === 'faSvg') {
+        document.getElementById('faEdgesLayer').innerHTML = edgesMarkup;
+        document.getElementById('faNodesLayer').innerHTML = nodesMarkup;
+      } else {
+        svg.innerHTML = `
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#6366f1" />
+            </marker>
+          </defs>
+          ${edgesMarkup}
+          ${nodesMarkup}
+        `;
+      }
+    }
+
+    function renderFADiagram() {
+      renderGraphToSvg('faSvg', currentFA);
+    }
+
+    // SVG Interactive Mouse/Touch Handlers
+    const faSvgEl = document.getElementById('faSvg');
+    function getSvgCoords(evt) {
+      const rect = faSvgEl.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return { x: Math.round(clientX - rect.left), y: Math.round(clientY - rect.top) };
+    }
+
+    faSvgEl.addEventListener('mousedown', (e) => {
+      const nodeEl = e.target.closest('.fa-node');
+      const coords = getSvgCoords(e);
+
+      if (nodeEl) {
+        const st = nodeEl.dataset.state;
+        if (faActiveTool === 'select') {
+          draggingNode = st;
+        } else if (faActiveTool === 'addTrans') {
+          edgeSourceNode = st;
+        } else if (faActiveTool === 'toggleAccept') {
+          if (currentFA.acceptStates.includes(st)) {
+            currentFA.acceptStates = currentFA.acceptStates.filter(s => s !== st);
+          } else {
+            currentFA.acceptStates.push(st);
+          }
+          syncFAInputsFromModel();
+        } else if (faActiveTool === 'setStart') {
+          currentFA.startState = st;
+          syncFAInputsFromModel();
+        }
+      } else if (faActiveTool === 'addState') {
+        let idx = currentFA.states.length;
+        let name = `q${idx}`;
+        while (currentFA.states.includes(name)) {
+          idx++;
+          name = `q${idx}`;
+        }
+        currentFA.states.push(name);
+        currentFA.positions[name] = coords;
+        if (!currentFA.startState) currentFA.startState = name;
+        syncFAInputsFromModel();
+      }
+    });
+
+    faSvgEl.addEventListener('mousemove', (e) => {
+      const coords = getSvgCoords(e);
+      if (draggingNode) {
+        currentFA.positions[draggingNode] = {
+          x: Math.max(35, Math.min((faSvgEl.clientWidth || 600) - 35, coords.x)),
+          y: Math.max(35, Math.min((faSvgEl.clientHeight || 380) - 35, coords.y))
+        };
+        renderFADiagram();
+      } else if (edgeSourceNode) {
+        const p1 = currentFA.positions[edgeSourceNode];
+        document.getElementById('faTempEdgeLayer').innerHTML =
+          `<line x1="${p1.x}" y1="${p1.y}" x2="${coords.x}" y2="${coords.y}" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 4" />`;
+      }
+    });
+
+    faSvgEl.addEventListener('mouseup', (e) => {
+      if (draggingNode) {
+        draggingNode = null;
+      }
+      if (edgeSourceNode) {
+        document.getElementById('faTempEdgeLayer').innerHTML = '';
+        const nodeEl = e.target.closest('.fa-node');
+        if (nodeEl) {
+          pendingEdgePair = { from: edgeSourceNode, to: nodeEl.dataset.state };
+          document.getElementById('edgeSymbolInput').value = '';
+          document.getElementById('edgeSymbolModal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('edgeSymbolInput').focus(), 40);
+        }
+        edgeSourceNode = null;
+      }
+    });
+
+    faSvgEl.addEventListener('dblclick', (e) => {
+      const nodeEl = e.target.closest('.fa-node');
+      if (nodeEl) {
+        const st = nodeEl.dataset.state;
+        if (currentFA.acceptStates.includes(st)) {
+          currentFA.acceptStates = currentFA.acceptStates.filter(s => s !== st);
+        } else {
+          currentFA.acceptStates.push(st);
+        }
+        syncFAInputsFromModel();
+      }
+    });
+
+    function cancelEdgeModal() {
+      pendingEdgePair = null;
+      document.getElementById('edgeSymbolModal').classList.add('hidden');
+    }
+
+    function confirmEdgeModal() {
+      if (!pendingEdgePair) return;
+      const raw = document.getElementById('edgeSymbolInput').value;
+      const syms = raw.split(',').map(s => normalizeSymbol(s)).filter(Boolean);
+      if (syms.length === 0) {
+        cancelEdgeModal();
+        return;
+      }
+      for (const sym of syms) {
+        if (sym !== EPSILON && !currentFA.alphabet.includes(sym)) {
+          currentFA.alphabet.push(sym);
+        }
+        const exists = currentFA.transitions.some(
+          t => t.from === pendingEdgePair.from && t.to === pendingEdgePair.to && t.symbol === sym
+        );
+        if (!exists) {
+          currentFA.transitions.push({ from: pendingEdgePair.from, symbol: sym, to: pendingEdgePair.to });
+        }
+      }
+      cancelEdgeModal();
+      syncFAInputsFromModel();
+    }
+
+    document.getElementById('edgeSymbolInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmEdgeModal();
+      if (e.key === 'Escape') cancelEdgeModal();
+    });
+
+    function clearFA() {
+      currentFA = {
+        states: ['q0'],
+        alphabet: ['a', 'b'],
+        startState: 'q0',
+        acceptStates: [],
+        transitions: [],
+        positions: { q0: { x: 160, y: 190 } }
+      };
+      document.getElementById('faExplanationCard').classList.add('hidden');
+      syncFAInputsFromModel();
+    }
+
+    function loadFAPreset() {
+      const key = document.getElementById('faPresetSelect').value;
+      document.getElementById('faExplanationCard').classList.add('hidden');
+      if (key === 'ends_abb') {
+        currentFA = {
+          states: ['q0', 'q1', 'q2', 'q3'],
+          alphabet: ['a', 'b'],
+          startState: 'q0',
+          acceptStates: ['q3'],
+          transitions: [
+            { from: 'q0', symbol: 'a', to: 'q0' },
+            { from: 'q0', symbol: 'b', to: 'q0' },
+            { from: 'q0', symbol: 'a', to: 'q1' },
+            { from: 'q1', symbol: 'b', to: 'q2' },
+            { from: 'q2', symbol: 'b', to: 'q3' }
+          ],
+          positions: { q0: { x: 110, y: 190 }, q1: { x: 250, y: 190 }, q2: { x: 390, y: 190 }, q3: { x: 530, y: 190 } }
+        };
+      } else if (key === 'div_3') {
+        currentFA = {
+          states: ['q0', 'q1', 'q2'],
+          alphabet: ['0', '1'],
+          startState: 'q0',
+          acceptStates: ['q0'],
+          transitions: [
+            { from: 'q0', symbol: '0', to: 'q0' },
+            { from: 'q0', symbol: '1', to: 'q1' },
+            { from: 'q1', symbol: '0', to: 'q2' },
+            { from: 'q1', symbol: '1', to: 'q0' },
+            { from: 'q2', symbol: '0', to: 'q1' },
+            { from: 'q2', symbol: '1', to: 'q2' }
+          ],
+          positions: { q0: { x: 140, y: 190 }, q1: { x: 320, y: 120 }, q2: { x: 500, y: 190 } }
+        };
+      } else if (key === 'eps_nfa') {
+        currentFA = {
+          states: ['q0', 'q1', 'q2', 'q3'],
+          alphabet: ['a', 'b', 'c'],
+          startState: 'q0',
+          acceptStates: ['q2', 'q3'],
+          transitions: [
+            { from: 'q0', symbol: EPSILON, to: 'q1' },
+            { from: 'q0', symbol: EPSILON, to: 'q3' },
+            { from: 'q1', symbol: 'a', to: 'q1' },
+            { from: 'q1', symbol: EPSILON, to: 'q2' },
+            { from: 'q2', symbol: 'b', to: 'q2' },
+            { from: 'q3', symbol: 'c', to: 'q3' }
+          ],
+          positions: { q0: { x: 110, y: 190 }, q1: { x: 270, y: 110 }, q2: { x: 460, y: 110 }, q3: { x: 320, y: 270 } }
+        };
+      } else if (key === 'reducible_dfa') {
+        currentFA = {
+          states: ['A', 'B', 'C', 'D', 'E', 'F'],
+          alphabet: ['0', '1'],
+          startState: 'A',
+          acceptStates: ['C', 'D', 'E'],
+          transitions: [
+            { from: 'A', symbol: '0', to: 'B' }, { from: 'A', symbol: '1', to: 'C' },
+            { from: 'B', symbol: '0', to: 'A' }, { from: 'B', symbol: '1', to: 'D' },
+            { from: 'C', symbol: '0', to: 'E' }, { from: 'C', symbol: '1', to: 'F' },
+            { from: 'D', symbol: '0', to: 'E' }, { from: 'D', symbol: '1', to: 'F' },
+            { from: 'E', symbol: '0', to: 'E' }, { from: 'E', symbol: '1', to: 'F' },
+            { from: 'F', symbol: '0', to: 'F' }, { from: 'F', symbol: '1', to: 'F' }
+          ],
+          positions: {
+            A: { x: 100, y: 120 }, B: { x: 100, y: 260 },
+            C: { x: 280, y: 100 }, D: { x: 280, y: 200 },
+            E: { x: 280, y: 300 }, F: { x: 480, y: 190 }
+          }
+        };
+      }
+      syncFAInputsFromModel();
+    }
+
+    /*************************************************************************
+     * ALGORITHM 1: SUBSET CONSTRUCTION (ε-NFA / NFA -> DFA)
+     *************************************************************************/
+    function computeEpsilonClosure(fa, stateSet) {
+      const closure = new Set(stateSet);
+      const stack = [...stateSet];
+      while (stack.length > 0) {
+        const curr = stack.pop();
+        for (const t of fa.transitions) {
+          if (t.from === curr && t.symbol === EPSILON && !closure.has(t.to)) {
+            closure.add(t.to);
+            stack.push(t.to);
+          }
+        }
+      }
+      return [...closure].sort();
+    }
+
+    function subsetConstruction(nfa) {
+      const logs = [];
+      const alphabet = nfa.alphabet.filter(s => s !== EPSILON);
+      const startClosure = computeEpsilonClosure(nfa, [nfa.startState]);
+      logs.push(`1. ε-closure({${nfa.startState}}) = {${startClosure.join(', ')}} → Start DFA state D0`);
+
+      const stateSets = [startClosure];
+      const keyToName = new Map();
+      const setKey = (arr) => arr.join(',');
+      keyToName.set(setKey(startClosure), 'D0');
+
+      const dfaTransitions = [];
+      const queue = [startClosure];
+
+      while (queue.length > 0) {
+        const currentSet = queue.shift();
+        const currentName = keyToName.get(setKey(currentSet));
+
+        for (const sym of alphabet) {
+          const moveSet = new Set();
+          for (const st of currentSet) {
+            for (const t of nfa.transitions) {
+              if (t.from === st && t.symbol === sym) moveSet.add(t.to);
+            }
+          }
+          const closure = computeEpsilonClosure(nfa, [...moveSet]);
+          const k = setKey(closure);
+          const labelStr = closure.length > 0 ? `{${closure.join(', ')}}` : '∅ (Dead State)';
+
+          if (!keyToName.has(k)) {
+            const newName = closure.length === 0 ? 'D_dead' : `D${stateSets.length}`;
+            keyToName.set(k, newName);
+            stateSets.push(closure);
+            queue.push(closure);
+            logs.push(`   Discovered ${newName} = ${labelStr}`);
+          }
+
+          const targetName = keyToName.get(k);
+          dfaTransitions.push({ from: currentName, symbol: sym, to: targetName });
+          logs.push(`   δ(${currentName} {${currentSet.join(',') || '∅'}}, '${sym}') = ε-closure({${[...moveSet].join(',') || '∅'}}) = ${targetName}`);
+        }
+      }
+
+      const dfaStates = [];
+      const dfaAccept = [];
+      keyToName.forEach((name, k) => {
+        dfaStates.push(name);
+        const members = k ? k.split(',') : [];
+        if (members.some(m => nfa.acceptStates.includes(m))) {
+          dfaAccept.push(name);
+        }
+      });
+
+      logs.push(`2. Accepting DFA states (containing at least one NFA accept state): {${dfaAccept.join(', ') || '∅'}}`);
+
+      return {
+        dfa: {
+          states: dfaStates,
+          alphabet,
+          startState: 'D0',
+          acceptStates: dfaAccept,
+          transitions: dfaTransitions,
+          positions: {}
+        },
+        logs
+      };
+    }
+
+    function runSubsetConstruction() {
+      try {
+        const { dfa, logs } = subsetConstruction(currentFA);
+        currentFA = dfa;
+        autoLayoutFA();
+        syncFAInputsFromModel();
+
+        const card = document.getElementById('faExplanationCard');
+        document.getElementById('faExplanationTitle').textContent = 'Subset Construction (NFA / ε-NFA → DFA) Trace';
+        document.getElementById('faExplanationSteps').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+        card.classList.remove('hidden');
+        showToast('Subset Construction Complete', `Generated equivalent complete DFA with ${dfa.states.length} states.`, 'success');
+      } catch (err) {
+        showToast('Conversion Error', err.message, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * ALGORITHM 2: HOPCROFT / PARTITION REFINEMENT DFA MINIMIZATION
+     *************************************************************************/
+    function minimizeDFA(fa) {
+      const logs = [];
+      // Ensure complete DFA first via subset construction if needed
+      let dfa = fa;
+      if (classifyFA(fa) !== 'DFA') {
+        logs.push('• Input is not a complete DFA; running Subset Construction first...');
+        dfa = subsetConstruction(fa).dfa;
+      }
+
+      // Step 1: Remove unreachable states via BFS
+      const reachable = new Set([dfa.startState]);
+      const q = [dfa.startState];
+      while (q.length > 0) {
+        const curr = q.shift();
+        for (const t of dfa.transitions) {
+          if (t.from === curr && !reachable.has(t.to)) {
+            reachable.add(t.to);
+            q.push(t.to);
+          }
+        }
+      }
+      const states = dfa.states.filter(s => reachable.has(s));
+      const accept = dfa.acceptStates.filter(s => reachable.has(s));
+      const nonAccept = states.filter(s => !accept.includes(s));
+
+      logs.push(`1. Reachable states: {${states.join(', ')}}`);
+
+      // Step 2: Initial partition P0 = { F, Q \ F }
+      let partitions = [];
+      if (accept.length > 0) partitions.push(accept);
+      if (nonAccept.length > 0) partitions.push(nonAccept);
+      logs.push(`2. Initial Partition Π₀: ${partitions.map(p => `{${p.join(', ')}}`).join(' | ')}`);
+
+      const getTarget = (st, sym) => {
+        const t = dfa.transitions.find(tr => tr.from === st && tr.symbol === sym);
+        return t ? t.to : null;
+      };
+      const getPartIdx = (parts, st) => parts.findIndex(group => group.includes(st));
+
+      let changed = true;
+      let iter = 1;
+      while (changed) {
+        changed = false;
+        const nextPartitions = [];
+        for (const group of partitions) {
+          if (group.length <= 1) {
+            nextPartitions.push(group);
+            continue;
+          }
+          const subGroups = new Map();
+          for (const st of group) {
+            const sig = dfa.alphabet.map(sym => getPartIdx(partitions, getTarget(st, sym))).join(',');
+            if (!subGroups.has(sig)) subGroups.set(sig, []);
+            subGroups.get(sig).push(st);
+          }
+          if (subGroups.size > 1) changed = true;
+          subGroups.forEach(sg => nextPartitions.push(sg));
+        }
+        partitions = nextPartitions;
+        logs.push(`   Iteration ${iter++} Partition Π: ${partitions.map(p => `{${p.join(', ')}}`).join(' | ')}`);
+      }
+
+      // Build minimized DFA
+      const minStates = partitions.map((_, i) => `M${i}`);
+      const stateToMin = new Map();
+      partitions.forEach((group, i) => group.forEach(st => stateToMin.set(st, `M${i}`)));
+
+      const minStart = stateToMin.get(dfa.startState);
+      const minAccept = [...new Set(accept.map(st => stateToMin.get(st)))];
+      const minTransitions = [];
+
+      partitions.forEach((group, i) => {
+        const rep = group[0];
+        const fromMin = `M${i}`;
+        for (const sym of dfa.alphabet) {
+          const target = getTarget(rep, sym);
+          if (target !== null) {
+            minTransitions.push({ from: fromMin, symbol: sym, to: stateToMin.get(target) });
+          }
+        }
+      });
+
+      logs.push(`3. Merged equivalent states: ${partitions.map((g, i) => `M${i}={${g.join(',')}}`).join(', ')}`);
+
+      return {
+        minDFA: {
+          states: minStates,
+          alphabet: dfa.alphabet,
+          startState: minStart,
+          acceptStates: minAccept,
+          transitions: minTransitions,
+          positions: {}
+        },
+        logs
+      };
+    }
+
+    function runDFAMinimization() {
+      try {
+        const { minDFA, logs } = minimizeDFA(currentFA);
+        currentFA = minDFA;
+        autoLayoutFA();
+        syncFAInputsFromModel();
+
+        const card = document.getElementById('faExplanationCard');
+        document.getElementById('faExplanationTitle').textContent = 'Hopcroft Partition Refinement (DFA Minimization) Trace';
+        document.getElementById('faExplanationSteps').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+        card.classList.remove('hidden');
+        showToast('DFA Minimized', `Reduced automaton to ${minDFA.states.length} minimal states.`, 'success');
+      } catch (err) {
+        showToast('Minimization Error', err.message, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * SECTION 3: REGULAR EXPRESSION ENGINE (SHUNTING-YARD + THOMPSON'S + GNFA)
+     *************************************************************************/
+    function setRegexExample(expr) {
+      document.getElementById('regexInput').value = expr;
+    }
+
+    function insertEpsilonRegex() {
+      const inp = document.getElementById('regexInput');
+      inp.value += EPSILON;
+      inp.focus();
+    }
+
+    // Tokenize regex & validate parentheses/operators
+    function parseRegexToPostfix(rawRegex) {
+      const cleaned = rawRegex.replace(/\s+/g, '').replace(/eps/g, EPSILON).replace(/\|/g, '+');
+      if (!cleaned) throw new Error('Regular expression cannot be empty.');
+
+      // Validate balanced parentheses and illegal adjacent operators
+      let depth = 0;
+      const tokens = [];
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        if (ch === '(') {
+          depth++;
+          tokens.push(ch);
+        } else if (ch === ')') {
+          depth--;
+          if (depth < 0) throw new Error('Unmatched closing parenthesis ")" in regular expression.');
+          if (i > 0 && cleaned[i - 1] === '(') throw new Error('Empty parentheses "()" are not allowed.');
+          tokens.push(ch);
+        } else if (ch === '+' || ch === '*') {
+          if (i === 0 || cleaned[i - 1] === '(' || cleaned[i - 1] === '+') {
+            throw new Error(`Invalid placement of operator "${ch}" at position ${i + 1}.`);
+          }
+          if (ch === '+' && i === cleaned.length - 1) {
+            throw new Error('Trailing union operator "+" at end of expression.');
+          }
+          tokens.push(ch);
+        } else if (ch === '.') {
+          // Explicit concatenation dot
+          tokens.push('.');
+        } else {
+          tokens.push(ch);
+        }
+      }
+      if (depth !== 0) throw new Error('Unclosed opening parenthesis "(" in regular expression.');
+
+      // Insert explicit concatenation '.' where needed
+      const isOperand = (t) => t !== '(' && t !== ')' && t !== '+' && t !== '*' && t !== '.';
+      const explicit = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const t1 = tokens[i];
+        explicit.push(t1);
+        if (i + 1 < tokens.length) {
+          const t2 = tokens[i + 1];
+          if ((isOperand(t1) || t1 === ')' || t1 === '*') && (isOperand(t2) || t2 === '(')) {
+            explicit.push('.');
+          }
+        }
+      }
+
+      // Shunting-Yard Algorithm: precedence * (3) > . (2) > + (1)
+      const prec = { '*': 3, '.': 2, '+': 1 };
+      const output = [];
+      const opStack = [];
+
+      for (const tok of explicit) {
+        if (isOperand(tok)) {
+          output.push(tok);
+        } else if (tok === '(') {
+          opStack.push(tok);
+        } else if (tok === ')') {
+          while (opStack.length && opStack[opStack.length - 1] !== '(') {
+            output.push(opStack.pop());
+          }
+          opStack.pop();
+        } else {
+          while (
+            opStack.length &&
+            opStack[opStack.length - 1] !== '(' &&
+            prec[opStack[opStack.length - 1]] >= prec[tok]
+          ) {
+            output.push(opStack.pop());
+          }
+          opStack.push(tok);
+        }
+      }
+      while (opStack.length) output.push(opStack.pop());
+
+      return { explicitStr: explicit.join(''), postfix: output };
+    }
+
+    // Thompson's Construction: Postfix Regex -> ε-NFA
+    function thompsonConstruct(postfix) {
+      let stateCounter = 0;
+      const newState = () => `s${stateCounter++}`;
+      const stack = [];
+      const logs = [];
+      const alphabet = new Set();
+
+      for (const tok of postfix) {
+        if (tok === '*') {
+          const frag = stack.pop();
+          const start = newState();
+          const end = newState();
+          const transitions = [
+            ...frag.transitions,
+            { from: start, symbol: EPSILON, to: frag.start },
+            { from: start, symbol: EPSILON, to: end },
+            { from: frag.end, symbol: EPSILON, to: frag.start },
+            { from: frag.end, symbol: EPSILON, to: end }
+          ];
+          stack.push({ start, end, transitions });
+          logs.push(`• Kleene Star (*): Wrapped fragment (${frag.start}→${frag.end}) with new states ${start}, ${end}`);
+        } else if (tok === '.') {
+          const frag2 = stack.pop();
+          const frag1 = stack.pop();
+          // Connect frag1.end to frag2.start via ε
+          const transitions = [
+            ...frag1.transitions,
+            ...frag2.transitions,
+            { from: frag1.end, symbol: EPSILON, to: frag2.start }
+          ];
+          stack.push({ start: frag1.start, end: frag2.end, transitions });
+          logs.push(`• Concatenation (.): Linked ${frag1.end} —ε→ ${frag2.start}`);
+        } else if (tok === '+') {
+          const frag2 = stack.pop();
+          const frag1 = stack.pop();
+          const start = newState();
+          const end = newState();
+          const transitions = [
+            ...frag1.transitions,
+            ...frag2.transitions,
+            { from: start, symbol: EPSILON, to: frag1.start },
+            { from: start, symbol: EPSILON, to: frag2.start },
+            { from: frag1.end, symbol: EPSILON, to: end },
+            { from: frag2.end, symbol: EPSILON, to: end }
+          ];
+          stack.push({ start, end, transitions });
+          logs.push(`• Union (+): Branched ${start} to ${frag1.start}, ${frag2.start} and merged into ${end}`);
+        } else {
+          // Literal symbol or ε
+          const start = newState();
+          const end = newState();
+          if (tok !== EPSILON) alphabet.add(tok);
+          stack.push({
+            start,
+            end,
+            transitions: [{ from: start, symbol: tok, to: end }]
+          });
+          logs.push(`• Base Symbol '${tok}': Created ${start} —${tok}→ ${end}`);
+        }
+      }
+
+      const finalFrag = stack.pop();
+      const states = [];
+      for (let i = 0; i < stateCounter; i++) states.push(`s${i}`);
+
+      return {
+        nfa: {
+          states,
+          alphabet: [...alphabet],
+          startState: finalFrag.start,
+          acceptStates: [finalFrag.end],
+          transitions: finalFrag.transitions,
+          positions: {}
+        },
+        logs
+      };
+    }
+
+    function compileRegexToNFA() {
+      try {
+        hideToast();
+        const raw = document.getElementById('regexInput').value;
+        const { explicitStr, postfix } = parseRegexToPostfix(raw);
+        const { nfa, logs } = thompsonConstruct(postfix);
+
+        currentFA = nfa;
+        autoLayoutFA();
+        syncFAInputsFromModel();
+
+        document.getElementById('regexExplicitOut').textContent = explicitStr;
+        document.getElementById('regexPostfixOut').textContent = postfix.join(' ');
+        document.getElementById('regexStepsLog').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+        document.getElementById('regexOutputBox').classList.remove('hidden');
+
+        showToast('Thompson Construction Complete', `Built ε-NFA with ${nfa.states.length} states.`, 'success');
+      } catch (err) {
+        showToast('Invalid Regular Expression', err.message, 'error');
+      }
+    }
+
+    function compileRegexToDFA(minimize = false) {
+      try {
+        hideToast();
+        const raw = document.getElementById('regexInput').value;
+        const { explicitStr, postfix } = parseRegexToPostfix(raw);
+        const { nfa, logs } = thompsonConstruct(postfix);
+        const sub = subsetConstruction(nfa);
+        let resultFA = sub.dfa;
+        const allLogs = [...logs, '--- Subset Construction (ε-NFA → DFA) ---', ...sub.logs];
+
+        if (minimize) {
+          const minRes = minimizeDFA(resultFA);
+          resultFA = minRes.minDFA;
+          allLogs.push('--- Hopcroft Minimization ---', ...minRes.logs);
+        }
+
+        currentFA = resultFA;
+        autoLayoutFA();
+        syncFAInputsFromModel();
+
+        document.getElementById('regexExplicitOut').textContent = explicitStr;
+        document.getElementById('regexPostfixOut').textContent = postfix.join(' ');
+        document.getElementById('regexStepsLog').innerHTML = allLogs.map(l => `<div>${l}</div>`).join('');
+        document.getElementById('regexOutputBox').classList.remove('hidden');
+
+        showToast(
+          minimize ? 'Minimized DFA Built' : 'DFA Built',
+          `Compiled regex into a ${resultFA.states.length}-state DFA.`,
+          'success'
+        );
+      } catch (err) {
+        showToast('Regex Compilation Error', err.message, 'error');
+      }
+    }
+
+    // State Elimination: Active FA -> Regular Expression
+    function formatRegexUnion(a, b) {
+      if (!a) return b;
+      if (!b) return a;
+      if (a === b) return a;
+      return `${a}+${b}`;
+    }
+
+    function wrapParensIfNeeded(r, forStar = false) {
+      if (!r || r === EPSILON) return '';
+      if (r.length === 1) return r;
+      if (forStar || r.includes('+')) return `(${r})`;
+      return r;
+    }
+
+    function formatRegexConcat(r1, r2) {
+      if (!r1 || !r2) return null;
+      if (r1 === EPSILON) return r2;
+      if (r2 === EPSILON) return r1;
+      return `${wrapParensIfNeeded(r1)}${wrapParensIfNeeded(r2)}`;
+    }
+
+    function formatRegexStar(r) {
+      if (!r || r === EPSILON) return EPSILON;
+      return `${wrapParensIfNeeded(r, true)}*`;
+    }
+
+    function convertCurrentFAToRegex() {
+      try {
+        hideToast();
+        if (currentFA.states.length === 0) throw new Error('No states in active automaton.');
+        if (currentFA.acceptStates.length === 0) {
+          document.getElementById('extractedRegexDisplay').textContent = '∅ (Empty Language — no accepting states)';
+          document.getElementById('stateElimLog').innerHTML = '<div>No accepting states exist, so L(M) = ∅.</div>';
+          document.getElementById('stateElimResultBox').classList.remove('hidden');
+          return;
+        }
+
+        const logs = [];
+        const gStart = '__GS__';
+        const gAccept = '__GA__';
+        const states = [gStart, ...currentFA.states, gAccept];
+
+        // Edge map: edge[u][v] = regex string
+        const edge = {};
+        for (const u of states) edge[u] = {};
+
+        const addEdge = (u, v, sym) => {
+          edge[u][v] = formatRegexUnion(edge[u][v], sym);
+        };
+
+        addEdge(gStart, currentFA.startState, EPSILON);
+        for (const acc of currentFA.acceptStates) {
+          addEdge(acc, gAccept, EPSILON);
+        }
+        for (const t of currentFA.transitions) {
+          addEdge(t.from, t.to, t.symbol);
+        }
+
+        logs.push(`1. Added GNFA start ${gStart} and accept ${gAccept}.`);
+
+        // Eliminate every original state one by one
+        for (const rip of currentFA.states) {
+          const loop = edge[rip][rip] ? formatRegexStar(edge[rip][rip]) : EPSILON;
+          logs.push(`• Eliminating state "${rip}" (self-loop = ${loop})`);
+
+          for (const i of states) {
+            if (i === rip || !edge[i][rip]) continue;
+            for (const j of states) {
+              if (j === rip || !edge[rip][j]) continue;
+              const part1 = formatRegexConcat(edge[i][rip], loop);
+              const pathViaRip = formatRegexConcat(part1, edge[rip][j]);
+              edge[i][j] = formatRegexUnion(edge[i][j], pathViaRip);
+              logs.push(`   Updated R(${i}, ${j}) = ${edge[i][j]}`);
+            }
+          }
+
+          // Remove rip from graph
+          for (const s of states) delete edge[s][rip];
+          delete edge[rip];
+        }
+
+        const finalRegex = edge[gStart][gAccept] || '∅';
+        document.getElementById('extractedRegexDisplay').textContent = finalRegex;
+        document.getElementById('stateElimLog').innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+        document.getElementById('stateElimResultBox').classList.remove('hidden');
+        showToast('State Elimination Complete', 'Extracted equivalent regular expression.', 'success');
+      } catch (err) {
+        showToast('State Elimination Error', err.message, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * SECTION 4: CONTEXT-FREE GRAMMAR (CFG), DERIVATIONS & PARSE TREES
+     *************************************************************************/
+    let currentCFG = null;
+
+    function loadCFGPreset() {
+      const key = document.getElementById('cfgPresetSelect').value;
+      const presets = {
+        anbn: { grammar: 'S -> a S b | ε', target: 'aabb' },
+        balanced: { grammar: 'S -> ( S ) | S S | ε', target: '(())()' },
+        palindrome: { grammar: 'S -> a S a | b S b | a | b | ε', target: 'abba' },
+        expr: { grammar: 'E -> E + T | T\nT -> T * F | F\nF -> ( E ) | a', target: 'a+a*a' }
+      };
+      document.getElementById('cfgInput').value = presets[key].grammar;
+      document.getElementById('cfgTargetString').value = presets[key].target;
+      parseAndAnalyzeCFG();
+      deriveCFGString();
+    }
+
+    function parseCFG(rawText) {
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) throw new Error('Grammar rules cannot be empty.');
+
+      const productions = [];
+      const nonTerminals = new Set();
+      let startSymbol = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const parts = line.split(/->|→/);
+        if (parts.length !== 2) {
+          throw new Error(`Line ${i + 1}: Production must use "->" (e.g., S -> a S b | ε).`);
+        }
+        const lhs = parts[0].trim();
+        if (!/^[A-Z][A-Za-z0-9_']*$/.test(lhs)) {
+          throw new Error(`Line ${i + 1}: Left-hand side "${lhs}" must be an uppercase Non-Terminal.`);
+        }
+        if (!startSymbol) startSymbol = lhs;
+        nonTerminals.add(lhs);
+
+        const rhsAlternatives = parts[1].split('|').map(alt => alt.trim());
+        for (const alt of rhsAlternatives) {
+          if (alt === '') throw new Error(`Line ${i + 1}: Empty alternative after "|". Use ε for epsilon.`);
+          // Tokenize by spaces if spaces exist, else character-by-character
+          let tokens;
+          if (alt.includes(' ')) {
+            tokens = alt.split(/\s+/).map(t => normalizeSymbol(t));
+          } else {
+            const norm = normalizeSymbol(alt);
+            tokens = norm === EPSILON ? [EPSILON] : alt.split('').map(c => normalizeSymbol(c));
+          }
+          if (tokens.length === 1 && tokens[0] === EPSILON) tokens = [];
+          productions.push({ lhs, rhs: tokens });
+        }
+      }
+
+      const terminals = new Set();
+      for (const p of productions) {
+        for (const tok of p.rhs) {
+          if (!nonTerminals.has(tok) && tok !== EPSILON) {
+            terminals.add(tok);
+          }
+        }
+      }
+
+      return {
+        nonTerminals: [...nonTerminals],
+        terminals: [...terminals],
+        startSymbol,
+        productions
+      };
+    }
+
+    function parseAndAnalyzeCFG() {
+      try {
+        hideToast();
+        const cfg = parseCFG(document.getElementById('cfgInput').value);
+        currentCFG = cfg;
+        document.getElementById('cfgNonTerminals').textContent = `{ ${cfg.nonTerminals.join(', ')} }`;
+        document.getElementById('cfgTerminals').textContent = `{ ${cfg.terminals.join(', ') || '∅'} }`;
+        document.getElementById('cfgStartSymbol').textContent = cfg.startSymbol;
+        showToast('Valid Context-Free Grammar', `Identified ${cfg.nonTerminals.length} non-terminals and ${cfg.productions.length} productions.`, 'success');
+      } catch (err) {
+        showToast('CFG Syntax Error', err.message, 'error');
+      }
+    }
+
+    // Bounded Leftmost Derivation Search (BFS) for Target String + Parse Tree Builder
+    function deriveCFGString() {
+      try {
+        hideToast();
+        const cfg = parseCFG(document.getElementById('cfgInput').value);
+        currentCFG = cfg;
+        parseAndAnalyzeCFG();
+
+        const rawTarget = document.getElementById('cfgTargetString').value.trim();
+        const targetNorm = normalizeSymbol(rawTarget);
+        const targetTokens = (targetNorm === EPSILON || rawTarget === '')
+          ? []
+          : (rawTarget.includes(' ') ? rawTarget.split(/\s+/) : rawTarget.split(''));
+
+        // BFS over leftmost sentential forms
+        // Tree node structure: { symbol, children: [] }
+        const rootNode = { symbol: cfg.startSymbol, children: [] };
+        const queue = [{
+          form: [cfg.startSymbol],
+          nodeRefs: [rootNode],
+          root: rootNode,
+          history: [cfg.startSymbol]
+        }];
+
+        const visited = new Set([cfg.startSymbol]);
+        let found = null;
+        let iterations = 0;
+        const MAX_ITER = 15000;
+
+        const cloneTree = (node, refMap) => {
+          const copy = { symbol: node.symbol, children: [] };
+          refMap.set(node, copy);
+          for (const ch of node.children) copy.children.push(cloneTree(ch, refMap));
+          return copy;
+        };
+
+        while (queue.length > 0 && iterations < MAX_ITER) {
+          iterations++;
+          const curr = queue.shift();
+
+          // Check match
+          if (curr.form.length === targetTokens.length && curr.form.every((v, idx) => v === targetTokens[idx])) {
+            found = curr;
+            break;
+          }
+
+          // Find leftmost non-terminal
+          const ntIdx = curr.form.findIndex(sym => cfg.nonTerminals.includes(sym));
+          if (ntIdx === -1) continue;
+
+          // Prune if terminal prefix before leftmost NT doesn't match targetTokens
+          let prefixMismatch = false;
+          for (let i = 0; i < ntIdx; i++) {
+            if (i >= targetTokens.length || curr.form[i] !== targetTokens[i]) {
+              prefixMismatch = true;
+              break;
+            }
+          }
+          if (prefixMismatch) continue;
+
+          // Prune if number of terminals already exceeds target length
+          const terminalCount = curr.form.filter(s => !cfg.nonTerminals.includes(s)).length;
+          if (terminalCount > targetTokens.length) continue;
+
+          const ntSym = curr.form[ntIdx];
+          for (const prod of cfg.productions) {
+            if (prod.lhs !== ntSym) continue;
+            const nextForm = [
+              ...curr.form.slice(0, ntIdx),
+              ...prod.rhs,
+              ...curr.form.slice(ntIdx + 1)
+            ];
+            if (nextForm.length > targetTokens.length + 6) continue;
+
+            const key = nextForm.join(' ');
+            if (visited.has(key)) continue;
+            visited.add(key);
+
+            const refMap = new Map();
+            const clonedRoot = cloneTree(curr.root, refMap);
+            const targetTreeNode = refMap.get(curr.nodeRefs[ntIdx]);
+
+            const newRefsForRhs = [];
+            if (prod.rhs.length === 0) {
+              targetTreeNode.children.push({ symbol: EPSILON, children: [] });
+            } else {
+              for (const sym of prod.rhs) {
+                const childNode = { symbol: sym, children: [] };
+                targetTreeNode.children.push(childNode);
+                newRefsForRhs.push(childNode);
+              }
+            }
+
+            const nextNodeRefs = [
+              ...curr.nodeRefs.slice(0, ntIdx).map(r => refMap.get(r)),
+              ...newRefsForRhs,
+              ...curr.nodeRefs.slice(ntIdx + 1).map(r => refMap.get(r))
+            ];
+
+            queue.push({
+              form: nextForm,
+              nodeRefs: nextNodeRefs,
+              root: clonedRoot,
+              history: [...curr.history, nextForm.length === 0 ? EPSILON : nextForm.join(' ')]
+            });
+          }
+        }
+
+        const box = document.getElementById('cfgDerivationBox');
+        const svg = document.getElementById('parseTreeSvg');
+
+        if (!found) {
+          box.innerHTML = `<span class="text-rose-500 font-semibold">String "${rawTarget || EPSILON}" could not be derived within search bounds (either not in L(G) or requires deeper recursion).</span>`;
+          svg.innerHTML = '';
+          return;
+        }
+
+        box.innerHTML = `
+          <div class="text-emerald-600 dark:text-emerald-400 font-semibold mb-1">✓ Leftmost Derivation Found (${found.history.length - 1} steps):</div>
+          <div class="leading-relaxed">${found.history.join('  ⇒  ')}</div>
+        `;
+        renderParseTreeSVG(found.root);
+      } catch (err) {
+        showToast('Derivation Error', err.message, 'error');
+      }
+    }
+
+    function renderParseTreeSVG(root) {
+      const svg = document.getElementById('parseTreeSvg');
+      const isDark = document.documentElement.classList.contains('dark');
+      const lineStroke = isDark ? '#475569' : '#cbd5e1';
+      const textFill = isDark ? '#f8fafc' : '#0f172a';
+
+      // Assign leaf X coordinates in-order, then center parents
+      let leafX = 50;
+      const spacingX = 56;
+      const levelY = 62;
+
+      function layout(node, depth = 0) {
+        node.y = 36 + depth * levelY;
+        if (!node.children || node.children.length === 0) {
+          node.x = leafX;
+          leafX += spacingX;
+        } else {
+          node.children.forEach(ch => layout(ch, depth + 1));
+          const first = node.children[0].x;
+          const last = node.children[node.children.length - 1].x;
+          node.x = (first + last) / 2;
+        }
+      }
+      layout(root, 0);
+
+      let edges = '';
+      let nodes = '';
+      function draw(node) {
+        const isLeaf = !node.children || node.children.length === 0;
+        for (const ch of node.children) {
+          edges += `<line x1="${node.x}" y1="${node.y}" x2="${ch.x}" y2="${ch.y}" stroke="${lineStroke}" stroke-width="1.8" />`;
+          draw(ch);
+        }
+        const bg = isLeaf
+          ? (isDark ? '#064e3b' : '#d1fae5')
+          : (isDark ? '#451a03' : '#fef3c7');
+        const border = isLeaf ? '#10b981' : '#f59e0b';
+
+        nodes += `
+          <g>
+            <circle cx="${node.x}" cy="${node.y}" r="16" fill="${bg}" stroke="${border}" stroke-width="1.8" />
+            <text x="${node.x}" y="${node.y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="600">${node.symbol}</text>
+          </g>
+        `;
+      }
+      draw(root);
+
+      svg.setAttribute('viewBox', `0 0 ${Math.max(500, leafX + 20)} 330`);
+      svg.innerHTML = edges + nodes;
+    }
+
+    // Standard 3-State CFG -> NPDA Construction (Sipser Theorem 2.20)
+    function convertCFGToPDA() {
+      try {
+        hideToast();
+        const cfg = parseCFG(document.getElementById('cfgInput').value);
+        currentCFG = cfg;
+
+        // 3 states: q_start, q_loop, q_accept
+        // 1. δ(q_start, ε, ε) -> (q_loop, S$)
+        // 2. For each production A -> w: δ(q_loop, ε, A) -> (q_loop, w)
+        // 3. For each terminal a: δ(q_loop, a, a) -> (q_loop, ε)
+        // 4. δ(q_loop, ε, $) -> (q_accept, ε)
+        const lines = [];
+        lines.push(`q_start, ε, ε -> q_loop, ${cfg.startSymbol}$`);
+        for (const p of cfg.productions) {
+          const pushStr = p.rhs.length === 0 ? EPSILON : p.rhs.join('');
+          lines.push(`q_loop, ε, ${p.lhs} -> q_loop, ${pushStr}`);
+        }
+        for (const t of cfg.terminals) {
+          lines.push(`q_loop, ${t}, ${t} -> q_loop, ε`);
+        }
+        lines.push(`q_loop, ε, $ -> q_accept, ε`);
+
+        document.getElementById('pdaStartInput').value = 'q_start';
+        document.getElementById('pdaInitialStackInput').value = '';
+        document.getElementById('pdaAcceptInput').value = 'q_accept';
+        document.getElementById('pdaTransitionsInput').value = lines.join('\n');
+
+        switchTab('pda');
+        parsePDAInput();
+        showToast('CFG Converted to NPDA', 'Constructed standard 3-state NPDA (q_start → q_loop → q_accept).', 'success');
+      } catch (err) {
+        showToast('CFG → PDA Conversion Error', err.message, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * SECTION 5: PUSHDOWN AUTOMATA (PDA) PARSER & BFS CONFIG SIMULATOR
+     *************************************************************************/
+    let currentPDA = null;
+
+    function loadPDAPreset() {
+      const key = document.getElementById('pdaPresetSelect').value;
+      if (key === 'anbn') {
+        document.getElementById('pdaStartInput').value = 'q0';
+        document.getElementById('pdaInitialStackInput').value = 'Z';
+        document.getElementById('pdaAcceptInput').value = 'q2';
+        document.getElementById('pdaTransitionsInput').value =
+          `q0, a, Z -> q0, AZ\nq0, a, A -> q0, AA\nq0, b, A -> q1, ε\nq1, b, A -> q1, ε\nq1, ε, Z -> q2, Z`;
+        document.getElementById('pdaTestStringInput').value = 'aaabbb';
+      } else if (key === 'wcwr') {
+        document.getElementById('pdaStartInput').value = 'q0';
+        document.getElementById('pdaInitialStackInput').value = 'Z';
+        document.getElementById('pdaAcceptInput').value = 'q2';
+        document.getElementById('pdaTransitionsInput').value =
+          `q0, a, Z -> q0, aZ\nq0, b, Z -> q0, bZ\nq0, a, a -> q0, aa\nq0, a, b -> q0, ab\nq0, b, a -> q0, ba\nq0, b, b -> q0, bb\nq0, ε, Z -> q1, Z\nq0, ε, a -> q1, a\nq0, ε, b -> q1, b\nq1, a, a -> q1, ε\nq1, b, b -> q1, ε\nq1, ε, Z -> q2, Z`;
+        document.getElementById('pdaTestStringInput').value = 'abba';
+      } else if (key === 'parens') {
+        document.getElementById('pdaStartInput').value = 'q0';
+        document.getElementById('pdaInitialStackInput').value = 'Z';
+        document.getElementById('pdaAcceptInput').value = 'q1';
+        document.getElementById('pdaTransitionsInput').value =
+          `q0, (, Z -> q0, (Z\nq0, (, ( -> q0, ((\nq0, ), ( -> q0, ε\nq0, ε, Z -> q1, Z`;
+        document.getElementById('pdaTestStringInput').value = '(()())';
+      }
+      parsePDAInput();
+      runPDASimulation();
+    }
+
+    function parsePDAInput() {
+      try {
+        hideToast();
+        const startState = document.getElementById('pdaStartInput').value.trim();
+        const initStackRaw = document.getElementById('pdaInitialStackInput').value.trim();
+        const initialStack = initStackRaw === '' || normalizeSymbol(initStackRaw) === EPSILON ? [] : [initStackRaw];
+        const acceptStates = document.getElementById('pdaAcceptInput').value
+          .split(',').map(s => s.trim()).filter(Boolean);
+
+        if (!startState) throw new Error('PDA initial state q₀ is required.');
+
+        const lines = document.getElementById('pdaTransitionsInput').value.split('\n');
+        const transitions = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          const parts = line.split(/->|→/);
+          if (parts.length !== 2) throw new Error(`Line ${i + 1}: Format must be "state, input, pop -> nextState, push".`);
+          const lhs = parts[0].split(',').map(s => s.trim());
+          const rhs = parts[1].split(',').map(s => s.trim());
+          if (lhs.length !== 3 || rhs.length !== 2) {
+            throw new Error(`Line ${i + 1}: Expected 3 comma-separated items on LHS and 2 on RHS.`);
+          }
+
+          const [from, rawIn, rawPop] = lhs;
+          const [to, rawPush] = rhs;
+          const input = normalizeSymbol(rawIn);
+          const pop = normalizeSymbol(rawPop);
+          const pushNorm = normalizeSymbol(rawPush);
+          const push = pushNorm === EPSILON ? [] : pushNorm.split('');
+
+          transitions.push({ from, input, pop, to, push });
+        }
+
+        currentPDA = { startState, initialStack, acceptStates, transitions };
+        return currentPDA;
+      } catch (err) {
+        showToast('Invalid PDA Transition Rule', err.message, 'error');
+        return null;
+      }
+    }
+
+    // BFS over NPDA Instantaneous Descriptions (state, inputIndex, stack)
+    function simulatePDA(pda, inputStr) {
+      const startConfig = {
+        state: pda.startState,
+        idx: 0,
+        stack: [...pda.initialStack],
+        ruleUsed: 'Initial Configuration',
+        parent: null
+      };
+
+      const queue = [startConfig];
+      const visited = new Set([`${startConfig.state}|0|${startConfig.stack.join('')}`]);
+      let acceptedConfig = null;
+      let deepestConfig = startConfig;
+      let stepsExplored = 0;
+      const MAX_CONFIGS = 12000;
+
+      while (queue.length > 0 && stepsExplored < MAX_CONFIGS) {
+        stepsExplored++;
+        const curr = queue.shift();
+
+        if (curr.idx > deepestConfig.idx) deepestConfig = curr;
+
+        // Acceptance by Final State (and empty stack optional if no acceptStates specified)
+        const atEndOfInput = curr.idx === inputStr.length;
+        const inAcceptState = pda.acceptStates.length > 0
+          ? pda.acceptStates.includes(curr.state)
+          : curr.stack.length === 0;
+
+        if (atEndOfInput && inAcceptState) {
+          acceptedConfig = curr;
+          break;
+        }
+
+        const nextChar = curr.idx < inputStr.length ? inputStr[curr.idx] : null;
+        const stackTop = curr.stack.length > 0 ? curr.stack[0] : null;
+
+        for (const t of pda.transitions) {
+          if (t.from !== curr.state) continue;
+          if (t.input !== EPSILON && t.input !== nextChar) continue;
+          if (t.pop !== EPSILON && t.pop !== stackTop) continue;
+
+          const nextIdx = t.input === EPSILON ? curr.idx : curr.idx + 1;
+          const nextStack = [...curr.stack];
+          if (t.pop !== EPSILON) nextStack.shift();
+          if (t.push.length > 0) nextStack.unshift(...t.push);
+
+          if (nextStack.length > 40) continue; // Prevent infinite ε-push loops
+
+          const sig = `${t.to}|${nextIdx}|${nextStack.join('')}`;
+          if (visited.has(sig)) continue;
+          visited.add(sig);
+
+          queue.push({
+            state: t.to,
+            idx: nextIdx,
+            stack: nextStack,
+            ruleUsed: `δ(${t.from}, ${t.input}, ${t.pop}) → (${t.to}, ${t.push.join('') || EPSILON})`,
+            parent: curr
+          });
+        }
+      }
+
+      const target = acceptedConfig || deepestConfig;
+      const path = [];
+      let ptr = target;
+      while (ptr) {
+        path.unshift(ptr);
+        ptr = ptr.parent;
+      }
+
+      return {
+        accepted: Boolean(acceptedConfig),
+        path,
+        reason: acceptedConfig
+          ? `Accepted! Consumed all ${inputStr.length} input symbol(s) and reached accepting state "${acceptedConfig.state}".`
+          : `Rejected! Explored ${stepsExplored} reachable configurations; no valid path consumed all input into an accepting state.`
+      };
+    }
+
+    function runPDASimulation() {
+      const pda = parsePDAInput();
+      if (!pda) return;
+      const inputStr = document.getElementById('pdaTestStringInput').value.trim();
+      const cleanIn = normalizeSymbol(inputStr) === EPSILON ? '' : inputStr;
+      const res = simulatePDA(pda, cleanIn);
+
+      const banner = document.getElementById('pdaResultBanner');
+      banner.className = res.accepted
+        ? 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+        : 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300';
+      banner.textContent = res.reason;
+      banner.classList.remove('hidden');
+
+      let html = `<table class="w-full text-xs font-mono border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-500">
+            <th class="py-2 px-3 text-left">Step</th>
+            <th class="py-2 px-3 text-left">State</th>
+            <th class="py-2 px-3 text-left">Unread Input</th>
+            <th class="py-2 px-3 text-left">Stack (Top→)</th>
+            <th class="py-2 px-3 text-left">Transition</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">`;
+
+      res.path.forEach((cfg, idx) => {
+        const rem = cleanIn.slice(cfg.idx) || EPSILON;
+        const stStr = cfg.stack.join('') || EPSILON;
+        html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2 px-3 text-slate-400">${idx}</td>
+          <td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">${cfg.state}</td>
+          <td class="py-2 px-3">${rem}</td>
+          <td class="py-2 px-3 font-semibold text-rose-600 dark:text-rose-400">${stStr}</td>
+          <td class="py-2 px-3 text-[11px] text-slate-500">${cfg.ruleUsed}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('pdaTraceContainer').innerHTML = html;
+    }
+
+    /*************************************************************************
+     * SECTION 6: UNIFIED INTERACTIVE STEP-BY-STEP SIMULATOR
+     *************************************************************************/
+    let simState = {
+      model: 'fa',
+      input: '',
+      steps: [],
+      currentIndex: 0,
+      accepted: false,
+      reason: '',
+      timer: null
+    };
+
+    function sendFAToSimulator() {
+      document.getElementById('simModelSelect').value = 'fa';
+      switchTab('sim');
+    }
+
+    function sendPDAToSimulator() {
+      const pda = parsePDAInput();
+      if (!pda) return;
+      document.getElementById('simModelSelect').value = 'pda';
+      document.getElementById('simInputString').value = document.getElementById('pdaTestStringInput').value;
+      switchTab('sim');
+    }
+
+    function stopSimAutoPlay() {
+      if (simState.timer) {
+        clearInterval(simState.timer);
+        simState.timer = null;
+        document.getElementById('simPlayBtn').textContent = '⏯ Auto-Play';
+      }
+    }
+
+    function toggleSimAutoPlay() {
+      if (simState.timer) {
+        stopSimAutoPlay();
+        return;
+      }
+      if (simState.steps.length === 0) initSimulation();
+      document.getElementById('simPlayBtn').textContent = '⏸ Pause';
+      simState.timer = setInterval(() => {
+        if (simState.currentIndex < simState.steps.length - 1) {
+          simStepForward();
+        } else {
+          stopSimAutoPlay();
+        }
+      }, 950);
+    }
+
+    function resetSimulator() {
+      stopSimAutoPlay();
+      initSimulation();
+    }
+
+    function initSimulation() {
+      stopSimAutoPlay();
+      const model = document.getElementById('simModelSelect').value;
+      const rawIn = document.getElementById('simInputString').value.trim();
+      const inputStr = normalizeSymbol(rawIn) === EPSILON ? '' : rawIn;
+
+      simState.model = model;
+      simState.input = inputStr;
+      simState.currentIndex = 0;
+
+      if (model === 'fa') {
+        document.getElementById('simDiagramWrapper').classList.remove('hidden');
+        document.getElementById('simStackWrapper').classList.add('hidden');
+        document.getElementById('simVisualTitle').textContent = `Live ${classifyFA(currentFA)} State Execution`;
+
+        // Build step-by-step active state sets (handles DFA, NFA, and ε-NFA)
+        const steps = [];
+        let activeStates = computeEpsilonClosure(currentFA, [currentFA.startState]);
+        steps.push({
+          charIdx: -1,
+          activeStates,
+          activeEdges: [],
+          desc: `Start at ε-closure({${currentFA.startState}}) = {${activeStates.join(', ')}}`
+        });
+
+        for (let i = 0; i < inputStr.length; i++) {
+          const ch = inputStr[i];
+          const moved = new Set();
+          const usedEdges = [];
+
+          for (const st of activeStates) {
+            for (const t of currentFA.transitions) {
+              if (t.from === st && t.symbol === ch) {
+                moved.add(t.to);
+                usedEdges.push({ from: t.from, to: t.to });
+              }
+            }
+          }
+          const nextStates = computeEpsilonClosure(currentFA, [...moved]);
+          steps.push({
+            charIdx: i,
+            activeStates: nextStates,
+            activeEdges: usedEdges,
+            desc: nextStates.length > 0
+              ? `Read '${ch}' → transitions lead to ε-closure {${nextStates.join(', ')}}`
+              : `Read '${ch}' → Dead end (∅)! No valid outgoing transitions.`
+          });
+          activeStates = nextStates;
+        }
+
+        const acceptingReached = activeStates.filter(s => currentFA.acceptStates.includes(s));
+        simState.steps = steps;
+        simState.accepted = acceptingReached.length > 0;
+        simState.reason = simState.accepted
+          ? `String "${inputStr || EPSILON}" is ACCEPTED because final active state set {${activeStates.join(', ')}} intersects accepting states {${acceptingReached.join(', ')}}.`
+          : `String "${inputStr || EPSILON}" is REJECTED because final active state set {${activeStates.join(', ') || '∅'}} contains no accepting states (F = {${currentFA.acceptStates.join(', ') || '∅'}}).`;
+      } else {
+        document.getElementById('simDiagramWrapper').classList.add('hidden');
+        document.getElementById('simStackWrapper').classList.remove('hidden');
+        document.getElementById('simVisualTitle').textContent = 'Live NPDA Stack Frame Execution';
+
+        const pda = parsePDAInput();
+        if (!pda) return;
+        const res = simulatePDA(pda, inputStr);
+        simState.steps = res.path.map((cfg, idx) => ({
+          charIdx: cfg.idx - 1,
+          state: cfg.state,
+          stack: cfg.stack,
+          desc: idx === 0
+            ? `Initial state "${cfg.state}", Stack = [${cfg.stack.join(', ') || EPSILON}]`
+            : `${cfg.ruleUsed} ⇒ State "${cfg.state}", Stack = [${cfg.stack.join(', ') || EPSILON}]`
+        }));
+        simState.accepted = res.accepted;
+        simState.reason = res.reason;
+      }
+
+      renderSimulatorStep();
+    }
+
+    function simStepForward() {
+      if (simState.currentIndex < simState.steps.length - 1) {
+        simState.currentIndex++;
+        renderSimulatorStep();
+      }
+    }
+
+    function simStepBack() {
+      if (simState.currentIndex > 0) {
+        simState.currentIndex--;
+        renderSimulatorStep();
+      }
+    }
+
+    function renderSimDiagram() {
+      const step = simState.steps[simState.currentIndex];
+      if (!step) return;
+      renderGraphToSvg('simSvg', currentFA, step.activeStates || [], step.activeEdges || []);
+    }
+
+    function renderSimulatorStep() {
+      const step = simState.steps[simState.currentIndex];
+      if (!step) return;
+
+      document.getElementById('simStepCounter').textContent = `Step ${simState.currentIndex} / ${simState.steps.length - 1}`;
+
+      // Render Input Tape
+      const tape = document.getElementById('simTapeContainer');
+      const chars = simState.input.length > 0 ? simState.input.split('') : [EPSILON];
+      tape.innerHTML = chars.map((ch, idx) => {
+        const isCurrent = simState.input.length > 0 && idx === step.charIdx;
+        const isConsumed = simState.input.length > 0 && idx < step.charIdx;
+        let cls = 'w-9 h-9 rounded-lg font-mono text-sm font-bold flex items-center justify-center border transition ';
+        if (isCurrent) cls += 'bg-cyan-600 text-white border-cyan-500 scale-105 shadow-md';
+        else if (isConsumed) cls += 'bg-slate-200/70 dark:bg-slate-800/50 text-slate-400 border-slate-200 dark:border-slate-800';
+        else cls += 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700';
+        return `<div class="${cls}">${ch}</div>`;
+      }).join('');
+
+      // Render Visual (Graph or Stack)
+      if (simState.model === 'fa') {
+        renderSimDiagram();
+      } else {
+        const stackBox = document.getElementById('simVisualStack');
+        const frames = step.stack.length > 0 ? step.stack : [EPSILON];
+        stackBox.innerHTML = `
+          <div class="text-center text-xs font-mono mb-2 px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">
+            Current State: ${step.state}
+          </div>
+          ${frames.map((sym, i) => `
+            <div class="py-2 px-4 rounded-lg border text-center font-mono text-sm font-bold ${
+              i === 0
+                ? 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-300'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+            }">
+              ${sym} ${i === 0 ? '<span class="text-[10px] font-normal opacity-70">(TOP)</span>' : ''}
+            </div>
+          `).join('')}
+        `;
+      }
+
+      // Render History Log
+      const logEl = document.getElementById('simHistoryLog');
+      logEl.innerHTML = simState.steps.map((s, idx) => `
+        <div class="p-2 rounded-lg border ${
+          idx === simState.currentIndex
+            ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-800 dark:text-cyan-200 font-semibold'
+            : 'bg-slate-50 dark:bg-slate-950 border-slate-200/70 dark:border-slate-800 text-slate-500'
+        }">
+          [${idx}] ${s.desc}
+        </div>
+      `).join('');
+
+      // Render Final Verdict once at final step (or preview status)
+      const isFinal = simState.currentIndex === simState.steps.length - 1;
+      const verdictStatus = document.getElementById('simVerdictStatus');
+      const verdictReason = document.getElementById('simVerdictReason');
+
+      if (isFinal) {
+        verdictStatus.textContent = simState.accepted ? '✅ STRING ACCEPTED' : '❌ STRING REJECTED';
+        verdictStatus.className = simState.accepted
+          ? 'text-xl font-bold text-emerald-600 dark:text-emerald-400'
+          : 'text-xl font-bold text-rose-600 dark:text-rose-400';
+        verdictReason.textContent = simState.reason;
+      } else {
+        verdictStatus.textContent = '⏳ Simulating Step-by-Step...';
+        verdictStatus.className = 'text-lg font-bold text-cyan-600 dark:text-cyan-400';
+        verdictReason.textContent = step.desc;
+      }
+    }
+
+    /*************************************************************************
+     * INITIALIZE ALL MODULES ON PAGE LOAD
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFAInputsFromModel();
+      loadCFGPreset();
+      loadPDAPreset();
+    });
+  </script>
+</body>
+</html>
